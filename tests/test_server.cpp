@@ -235,3 +235,41 @@ TEST_CASE("server: query parsing and helpers")
 	CHECK_FALSE(OverlayServer::validThemeId(""));
 	CHECK(OverlayServer::contentType("a.SVG") == "image/svg+xml");
 }
+
+TEST_CASE("server: heartbeat ping answers with the newest rev; sync resends the current state")
+{
+	Fixture f(true);
+	Inbox in;
+	auto ws = connectWs(f.server.port(), in);
+	REQUIRE(in.waitFor([&] { return in.open; }));
+	REQUIRE(in.waitMessage("\"type\":\"state\""));
+	ws->sendText(R"({"type":"ping"})");
+	REQUIRE(in.waitMessage("\"type\":\"pong\""));
+	{
+		std::lock_guard<std::mutex> lk(in.mu);
+		bool found = false;
+		for (const auto &m : in.messages)
+			if (m.find("pong") != std::string::npos) {
+				const auto j = Json::parse(m);
+				REQUIRE(j);
+				CHECK((*j)["rev"].asInt() == 1);
+				found = true;
+			}
+		CHECK(found);
+		in.messages.clear();
+	}
+	// A phone that missed an update asks for the score again and gets the newest state.
+	auto ev = eventFromJson(rp::test::loadJsonFile("examples/sample-event.json"));
+	MatchEngine engine(ev->findMatch("m1")->setup());
+	engine.apply(Action::point(TeamId::B));
+	f.server.publishState(overlayState(*ev, engine, Visibility{}));
+	REQUIRE(in.waitMessage("\"rev\":2"));
+	{
+		std::lock_guard<std::mutex> lk(in.mu);
+		in.messages.clear();
+	}
+	ws->sendText(R"({"type":"sync"})");
+	REQUIRE(in.waitMessage("\"rev\":2"));
+	CHECK(f.actionCount() == 0); // neither message is an action
+	ws->stop();
+}

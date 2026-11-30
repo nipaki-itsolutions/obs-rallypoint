@@ -145,11 +145,18 @@ MatchSetupDialog::MatchSetupDialog(Controller *controller, QWidget *parent) : QD
 	pin_ = new QLineEdit(phone);
 	pin_->setMaxLength(6);
 	pin_->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("[0-9]{0,6}")), pin_));
+	pin_->setEchoMode(QLineEdit::Password); // hidden; tick Show to read it
+	auto *showPin = new QCheckBox(T("SetupDlg.Phone.ShowPin"), phone);
+	connect(showPin, &QCheckBox::toggled, this,
+		[this](bool on) { pin_->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password); });
+	auto *pinRow = new QHBoxLayout();
+	pinRow->addWidget(pin_, 1);
+	pinRow->addWidget(showPin);
 	auto *phoneHint = new QLabel(T("SetupDlg.Phone.Hint"), phone);
 	phoneHint->setWordWrap(true);
 	phoneHint->setProperty("muted", true);
 	pf->addRow(QString(), phoneOn_);
-	pf->addRow(T("SetupDlg.Phone.Pin"), pin_);
+	pf->addRow(T("SetupDlg.Phone.Pin"), pinRow);
 	pf->addRow(QString(), phoneHint);
 	v->addWidget(phone);
 	connect(phoneOn_, &QCheckBox::toggled, this, [this](bool on) {

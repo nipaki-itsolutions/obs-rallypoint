@@ -295,6 +295,14 @@ QWidget *ScoreDock::buildScoreTall()
 	v->setContentsMargins(size::space3, size::space3, size::space3, size::space3);
 	v->setSpacing(size::space3);
 
+	// Notification banner first (above ON AIR): SET POINT, MATCH POINT, toss, court change...
+	banner_ = new QLabel(page);
+	banner_->setObjectName("banner");
+	banner_->setAlignment(Qt::AlignCenter);
+	// Fixed height, always in the layout: when a status appears nothing below it moves.
+	banner_->setFixedHeight(26);
+	banner_->setProperty("empty", true);
+	v->addWidget(banner_);
 	auto *top = new QHBoxLayout();
 	top->setSpacing(size::space2);
 	onAir_ = new QPushButton(T("Score.OnAir"), page);
@@ -324,13 +332,6 @@ QWidget *ScoreDock::buildScoreTall()
 	labels->addWidget(rulesLabel_);
 	v->addLayout(labels);
 
-	banner_ = new QLabel(page);
-	banner_->setObjectName("banner");
-	banner_->setAlignment(Qt::AlignCenter);
-	// Fixed height, always in the layout: when a status appears nothing below it moves.
-	banner_->setFixedHeight(26);
-	banner_->setProperty("empty", true);
-	v->addWidget(banner_);
 
 	auto *cards = new QGridLayout();
 	cards->setSpacing(size::space2);
@@ -648,32 +649,25 @@ QWidget *ScoreDock::buildGraphics()
 	note->setWordWrap(true);
 	v->addWidget(note);
 
-	// Phone scoring: step-by-step help, always visible, adapted to on / off.
-	auto *phoneHead = new QLabel(T("Phone.Heading"), page);
-	QFont headFont = phoneHead->font();
-	headFont.setBold(true);
-	phoneHead->setFont(headFont);
-	v->addWidget(phoneHead);
-	phoneSteps_ = new QLabel(page);
-	phoneSteps_->setWordWrap(true);
-	phoneSteps_->setTextFormat(Qt::RichText);
-	phoneSteps_->setProperty("muted", true);
-	v->addWidget(phoneSteps_);
-	phoneSetup_ = new QPushButton(T("Phone.Settings"), page);
-	phoneSetup_->setToolTip(T("Phone.Settings.Tip"));
-	v->addWidget(phoneSetup_);
-	connect(phoneSetup_, &QPushButton::clicked, this, &ScoreDock::openSetupDialog);
+	// Event logo size: its own slider, independent of the scoreboard size.
+	auto *logoHead = new QHBoxLayout();
+	logoHead->addWidget(new QLabel(T("Graphics.LogoSize"), page), 1);
+	logoSizeLabel_ = new QLabel(QStringLiteral("100%"), page);
+	logoHead->addWidget(logoSizeLabel_);
+	v->addLayout(logoHead);
+	logoSize_ = new QSlider(Qt::Horizontal, page);
+	logoSize_->setRange(50, 200);
+	logoSize_->setSingleStep(5);
+	logoSize_->setPageStep(10);
+	logoSize_->setAccessibleName(T("Graphics.LogoSize"));
+	logoSize_->setToolTip(T("Graphics.LogoSize.Tip"));
+	v->addWidget(logoSize_);
+	connect(logoSize_, &QSlider::valueChanged, this, [this](int val) {
+		logoSizeLabel_->setText(QStringLiteral("%1%").arg(val));
+		if (c_)
+			c_->setLogoScale(val / 100.0);
+	});
 
-	phoneInfo_ = new QLabel(page);
-	phoneInfo_->setWordWrap(true);
-	phoneInfo_->setTextInteractionFlags(Qt::TextSelectableByMouse);
-	phoneInfo_->hide();
-	v->addWidget(phoneInfo_);
-	phoneQr_ = new QLabel(page);
-	phoneQr_->setAlignment(Qt::AlignCenter);
-	phoneQr_->setAccessibleName(T("Graphics.PhoneQr"));
-	phoneQr_->hide();
-	v->addWidget(phoneQr_);
 
 	auto *addSource = new QPushButton(T("Graphics.AddSource"), page);
 	addSource->setObjectName("accent");
@@ -746,6 +740,54 @@ QWidget *ScoreDock::buildGraphics()
 	};
 	connect(serverAutoHide_, &QCheckBox::toggled, this, applyAutoHide);
 	connect(serverSeconds_, &QSpinBox::valueChanged, this, applyAutoHide);
+	// Phone scoring goes last: setup help, address and QR code at the bottom of the tab.
+	v->addSpacing(size::space3);
+	// Phone scoring: step-by-step help, always visible, adapted to on / off.
+	auto *phoneHead = new QLabel(T("Phone.Heading"), page);
+	QFont headFont = phoneHead->font();
+	headFont.setBold(true);
+	phoneHead->setFont(headFont);
+	v->addWidget(phoneHead);
+	phoneSteps_ = new QLabel(page);
+	phoneSteps_->setWordWrap(true);
+	phoneSteps_->setTextFormat(Qt::RichText);
+	phoneSteps_->setProperty("muted", true);
+	v->addWidget(phoneSteps_);
+	phoneSetup_ = new QPushButton(T("Phone.Settings"), page);
+	phoneSetup_->setToolTip(T("Phone.Settings.Tip"));
+	v->addWidget(phoneSetup_);
+	connect(phoneSetup_, &QPushButton::clicked, this, &ScoreDock::openSetupDialog);
+
+	phoneInfo_ = new QLabel(page);
+	phoneInfo_->setWordWrap(true);
+	phoneInfo_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+	phoneInfo_->hide();
+	v->addWidget(phoneInfo_);
+	// The PIN is hidden (the dock may be visible on a capture); Show PIN reveals it for 10 s.
+	showPin_ = new QPushButton(T("Phone.ShowPin"), page);
+	showPin_->setCheckable(true);
+	showPin_->setToolTip(T("Phone.ShowPin.Tip"));
+	showPin_->hide();
+	v->addWidget(showPin_);
+	pinTimer_ = new QTimer(this);
+	pinTimer_->setSingleShot(true);
+	pinTimer_->setInterval(10000);
+	connect(pinTimer_, &QTimer::timeout, this, [this] {
+		showPin_->setChecked(false);
+		refreshGraphics();
+	});
+	connect(showPin_, &QPushButton::toggled, this, [this](bool on) {
+		if (on)
+			pinTimer_->start();
+		else
+			pinTimer_->stop();
+		refreshGraphics();
+	});
+	phoneQr_ = new QLabel(page);
+	phoneQr_->setAlignment(Qt::AlignCenter);
+	phoneQr_->setAccessibleName(T("Graphics.PhoneQr"));
+	phoneQr_->hide();
+	v->addWidget(phoneQr_);
 	v->addStretch(1);
 
 	connect(theme_, &QComboBox::currentIndexChanged, this, [this](int i) {
@@ -1080,16 +1122,30 @@ void ScoreDock::refreshGraphics()
 	}
 	sizeLabel_->setText(QStringLiteral("%1%").arg(pct));
 	wideSizeLabel_->setText(QStringLiteral("%1%").arg(pct));
+	{
+		const int logoPct = static_cast<int>(std::lround(c_->visibility().logoScale * 100));
+		logoSize_->blockSignals(true);
+		logoSize_->setValue(logoPct);
+		logoSize_->blockSignals(false);
+		logoSizeLabel_->setText(QStringLiteral("%1%").arg(logoPct));
+	}
 	for (QPushButton *b : sizePresets_)
 		b->setChecked(b->property("percent").toInt() == pct);
 
 	QString phoneUrl;
 	if (st.phoneScoring.enabled) {
-		phoneUrl = c_->phoneUrl();
-		phoneInfo_->setText(phoneUrl.isEmpty() ? T("Graphics.PhoneNoLan")
-						       : T("Graphics.Phone").arg(phoneUrl, QString::fromStdString(st.phoneScoring.pin)));
+		const QStringList urls = c_->phoneUrls();
+		phoneUrl = urls.isEmpty() ? QString() : urls.front();
+		const QString pinText = showPin_->isChecked() ? QString::fromStdString(st.phoneScoring.pin)
+							       : QStringLiteral("\u2022\u2022\u2022\u2022"); // ••••
+		QString info = phoneUrl.isEmpty() ? T("Graphics.PhoneNoLan") : T("Graphics.Phone").arg(phoneUrl, pinText);
+		if (urls.size() > 1)
+			info += QStringLiteral("\n") + T("Graphics.PhoneOther").arg(urls.mid(1).join(QStringLiteral("  ·  ")));
+		phoneInfo_->setText(info);
 	}
 	phoneInfo_->setVisible(st.phoneScoring.enabled);
+	showPin_->setVisible(st.phoneScoring.enabled);
+	showPin_->setText(showPin_->isChecked() ? T("Phone.HidePin") : T("Phone.ShowPin"));
 	{
 		// Numbered steps; the first one (turning it on) only while phone scoring is off.
 		QStringList steps;

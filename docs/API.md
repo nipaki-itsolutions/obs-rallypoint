@@ -21,7 +21,7 @@ JSON messages, one object per frame.
 ### Server → client
 ```json
 { "type": "state", "rev": 128, "state": { ... } }
-{ "type": "event", "name": "pointBanner" | "setWon" | "matchWon" | "timeoutStarted" | "technicalTimeout" | "courtChange" | "challenge", "data": { ... } }
+{ "type": "event", "name": "pointBanner" | "setWon" | "matchWon" | "timeoutStarted" | "timeoutCancelled" | "technicalTimeout" | "courtChange" | "challenge", "data": { ... } }
 ```
 `state` is always the full state (see below). Clients ignore messages with a lower `rev` than the last seen.
 
@@ -30,7 +30,9 @@ JSON messages, one object per frame.
 { "type": "hello", "role": "overlay" | "phone", "pin": "1234" }
 { "type": "action", "action": "point", "team": "A" }
 ```
-Actions: `point`, `removePoint`, `setServe`, `timeout` (all take `team: "A"|"B"`), `setServer` (`team` plus `number` and/or `name`: picks who serves for that team; points never change it), `endSet`, `undo`, `swapSides`, `loadNextMatch`, `setVisible` (`graphic`, `visible`), `setScale` (`value` 0.5–1.5), `setTheme` (`id`). Overlays (`role: overlay`) may not send actions.
+Actions: `point`, `removePoint`, `setServe`, `timeout`, `cancelTimeout` (all take `team: "A"|"B"`; `cancelTimeout` gives back that team's last timeout of the set without undoing anything else, and sends the `timeoutCancelled` event so overlays stop the countdown), `setServer` (`team` plus `number` and/or `name`: picks who serves for that team; points never change it), `endSet`, `undo`, `swapSides`, `loadNextMatch`, `setVisible` (`graphic`, `visible`), `setScale` (`value` 0.5–1.5), `setTheme` (`id`). Overlays (`role: overlay`) may not send actions.
+
+Keep-alive and resync (any client): `{"type":"ping"}` is answered with `{"type":"pong","rev":<newest state rev>}`; `{"type":"sync"}` resends the current `state` message. The phone page pings every 3 s, treats 7 s of silence as a lost connection, asks for `sync` when a pong shows a newer `rev` than it has, and locks its buttons until a fresh state has arrived on the current connection.
 
 ### State shape
 ```json
@@ -63,7 +65,7 @@ Events also include `technicalTimeout` (beach, sets 1–2 at combined 21) and `c
 When a technical time-out and a court change fall on the same point (beach: 21 combined is also a multiple of 7), only one event is sent: `technicalTimeout` with `"data": { "seconds": 30, "courtChange": true }`. Overlays show the TTO tag; `match.switchDue` is also true.
 
 ## 3. obs-websocket vendor
-Register vendor `rallypoint` (`obs_websocket_register_vendor`). Requests mirror the WebSocket actions (`Point`, `RemovePoint`, `SetServe`, `SetServer`, `Timeout`, `EndSet`, `Undo`, `SwapSides`, `LoadNextMatch`, `SetVisible`, `SetScale`, `SetTheme`, `GetState`). Emit vendor event `StateChanged` with the state object. This is what Stream Deck / Bitfocus Companion users will bind to.
+Register vendor `rallypoint` (`obs_websocket_register_vendor`). Requests mirror the WebSocket actions (`Point`, `RemovePoint`, `SetServe`, `SetServer`, `Timeout`, `CancelTimeout`, `EndSet`, `Undo`, `SwapSides`, `LoadNextMatch`, `SetVisible`, `SetScale`, `SetTheme`, `GetState`). Emit vendor event `StateChanged` with the state object. This is what Stream Deck / Bitfocus Companion users will bind to.
 
 ## 4. Hotkeys (`obs_hotkey_register_frontend`, unbound by default)
 | ID | Name |
@@ -72,6 +74,7 @@ Register vendor `rallypoint` (`obs_websocket_register_vendor`). Requests mirror 
 | `rallypoint.remove_left` / `rallypoint.remove_right` | Remove point left / right |
 | `rallypoint.serve_left` / `rallypoint.serve_right` | Set serve |
 | `rallypoint.timeout_left` / `rallypoint.timeout_right` | Timeout |
+| `rallypoint.cancel_timeout_left` / `rallypoint.cancel_timeout_right` | Cancel timeout (give the last one back) |
 | `rallypoint.undo` | Undo |
 | `rallypoint.swap` | Swap sides |
 | `rallypoint.toggle_onair` | Show/hide all graphics |

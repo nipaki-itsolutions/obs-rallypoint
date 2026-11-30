@@ -1,4 +1,5 @@
 // Scenario tests beyond rules-cases.json: whole matches, deep undo, events, edge cases.
+#include "model/serialize.hpp"
 #include "test_helpers.hpp"
 
 #include <string>
@@ -174,6 +175,57 @@ TEST_CASE("timeouts: event carries the countdown; log counts n of max")
 	CHECK(e.log().back().kind == LogKind::Timeout);
 	CHECK(e.apply(Action::timeout(TeamId::B)).ok);
 	CHECK(e.apply(Action::timeout(TeamId::B)).reason == Reject::TimeoutLimit);
+}
+
+TEST_CASE("cancel timeout gives one back without undoing later points; it is undoable")
+{
+	MatchEngine e = makeEngine(indoorRules());
+	REQUIRE(e.apply(Action::point(TeamId::A)).ok); // serve: A
+	CHECK(e.apply(Action::cancelTimeout(TeamId::B)).reason == Reject::NoTimeoutToCancel);
+
+	REQUIRE(e.apply(Action::timeout(TeamId::B)).ok);
+	REQUIRE(e.apply(Action::point(TeamId::A)).ok); // something after the timeout
+	REQUIRE(e.apply(Action::point(TeamId::B)).ok);
+	const Result r = e.apply(Action::cancelTimeout(TeamId::B));
+	REQUIRE(r.ok);
+	REQUIRE(r.events.size() == 1);
+	CHECK(r.events[0].name == EventName::TimeoutCancelled);
+	CHECK(r.events[0].team == TeamId::B);
+	CHECK(e.state().timeoutsUsed.b == 0);
+	CHECK(e.state().points.a == 2); // the points scored after the timeout are kept
+	CHECK(e.state().points.b == 1);
+	CHECK(e.state().serve == TeamId::B);
+	CHECK(e.log().back().text == "Timeout cancelled: BRAVO (0 of 2 used)");
+	CHECK(e.log().back().action == ActionType::CancelTimeout);
+	CHECK(e.apply(Action::cancelTimeout(TeamId::B)).reason == Reject::NoTimeoutToCancel);
+	CHECK(e.apply(Action::cancelTimeout(TeamId::A)).reason == Reject::NoTimeoutToCancel);
+
+	// Undo brings the cancelled timeout back, exactly.
+	REQUIRE(e.apply(Action::undo()).ok);
+	CHECK(e.state().timeoutsUsed.b == 1);
+	CHECK(e.state().points.a == 2);
+	// After two timeouts the team can still take one again once one is cancelled.
+	REQUIRE(e.apply(Action::timeout(TeamId::B)).ok);
+	CHECK(e.apply(Action::timeout(TeamId::B)).reason == Reject::TimeoutLimit);
+	REQUIRE(e.apply(Action::cancelTimeout(TeamId::B)).ok);
+	CHECK(e.apply(Action::timeout(TeamId::B)).ok);
+}
+
+TEST_CASE("cancel timeout is a remote action and survives a save / load")
+{
+	Json msg = Json::object();
+	msg.set("type", "action");
+	msg.set("action", "cancelTimeout");
+	msg.set("team", "A");
+	const auto a = actionFromJson(msg);
+	REQUIRE(a);
+	CHECK(a->type == ActionType::CancelTimeout);
+	CHECK(a->team == TeamId::A);
+	ActionType parsed = ActionType::Point;
+	REQUIRE(parseActionType(str(ActionType::CancelTimeout), parsed));
+	CHECK(parsed == ActionType::CancelTimeout);
+	CHECK(std::string(str(Reject::NoTimeoutToCancel)) == "noTimeoutToCancel");
+	CHECK(std::string(str(EventName::TimeoutCancelled)) == "timeoutCancelled");
 }
 
 TEST_CASE("manual end set records the current score")

@@ -196,6 +196,7 @@ Result MatchEngine::apply(const Action &a)
 	case ActionType::RemovePoint: return applyRemovePoint(a.team);
 	case ActionType::SetServe: return applySetServe(a.team, a.left);
 	case ActionType::Timeout: return applyTimeout(a.team);
+	case ActionType::CancelTimeout: return applyCancelTimeout(a.team);
 	case ActionType::EndSet: return applyEndSet();
 	case ActionType::ResetMatch: return applyReset();
 	case ActionType::SwapSides: return applySwap();
@@ -422,6 +423,28 @@ Result MatchEngine::applyTimeout(TeamId t)
 	res.events.push_back(ev);
 	addLog(LogKind::Timeout, formatLogText(texts_.timeout, name(t), state_.set, state_.timeoutsUsed[t], max),
 	       ActionType::Timeout, t, scoreString());
+	return res;
+}
+
+// Gives back a timeout taken by mistake (this set only). Unlike Undo it works even when other
+// actions happened after the timeout, and it is itself logged and undoable.
+Result MatchEngine::applyCancelTimeout(TeamId t)
+{
+	if (state_.finished)
+		return rejected(Reject::MatchFinished);
+	if (state_.timeoutsUsed[t] <= 0)
+		return rejected(Reject::NoTimeoutToCancel);
+
+	Result res = accepted();
+	pushSnapshot();
+	state_.timeoutsUsed[t] -= 1;
+	EngineEvent ev{EventName::TimeoutCancelled};
+	ev.team = t;
+	ev.set = state_.set;
+	res.events.push_back(ev);
+	addLog(LogKind::Fix,
+	       formatLogText(texts_.cancelTimeout, name(t), state_.set, state_.timeoutsUsed[t], info_.rules.timeouts),
+	       ActionType::CancelTimeout, t, scoreString());
 	return res;
 }
 

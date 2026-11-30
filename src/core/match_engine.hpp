@@ -30,6 +30,7 @@ struct LogTexts {
 	std::string setEndedManually = "Set {set} ended manually";
 	std::string matchWon = "Match won by {team}";
 	std::string timeout = "Timeout {team} ({n} of {max})";
+	std::string cancelTimeout = "Timeout cancelled: {team} ({n} of {max} used)";
 	std::string serve = "Serve {team}";
 	std::string toss = "Toss: {team} serves first";
 	std::string swapSides = "Teams swapped sides";
@@ -88,6 +89,7 @@ private:
 	Result applyRemovePoint(TeamId t);
 	Result applySetServe(TeamId t, std::optional<TeamId> left);
 	Result applyTimeout(TeamId t);
+	Result applyCancelTimeout(TeamId t);
 	Result applyEndSet();
 	Result applyReset();
 	Result applySwap();

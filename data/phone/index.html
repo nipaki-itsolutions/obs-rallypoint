@@ -11,7 +11,7 @@
 :root { --bg: #1e2027; --surface: #272a33; --border: #3b4050; --text: #e6e9ef; --muted: #a3abbb; --accent: #ffc72c; --accent-on: #14161c; --danger: #f2a3a3; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif; }
-button { font: inherit; color: var(--text); background: #2a2d37; border: 1px solid var(--border); border-radius: 8px; min-height: 48px; touch-action: manipulation; }
+button { min-width: 0; font: inherit; color: var(--text); background: #2a2d37; border: 1px solid var(--border); border-radius: 8px; min-height: 48px; touch-action: manipulation; }
 button:active { filter: brightness(0.85); }
 button:disabled { opacity: 0.4; }
 .num { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -28,17 +28,20 @@ button:disabled { opacity: 0.4; }
 .top .sub { color: var(--muted); font-size: 13px; }
 #banner { background: var(--accent); color: var(--accent-on); border-radius: 6px; padding: 8px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; }
 #banner:empty { display: none; }
-.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
-.team { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-radius: 10px; padding: 10px; border-top: 6px solid var(--c, #888); min-height: 0; }
+.teams { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; flex: 1; min-height: 0; }
+.team { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--surface); border-radius: 10px; padding: 10px; border-top: 6px solid var(--c, #888); min-height: 0; }
 .team .name { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .team .meta { color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; }
 .team .pts { font-size: 72px; line-height: 1; text-align: center; }
 .team .serving { color: var(--accent); }
 .team .plus { flex: 1; min-height: 90px; font-size: 34px; font-weight: 800; border: none; color: #fff; background: var(--c, #555); }
-.team .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.team .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .team .serve.on { background: var(--accent); color: var(--accent-on); border: none; font-weight: 700; }
-.bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 #status { color: var(--muted); font-size: 12px; text-align: center; min-height: 1.2em; }
+#offline { background: #5a2226; color: #fff; border-radius: 6px; padding: 10px; text-align: center; font-weight: 700; font-size: 14px; }
+/* Offline: the score shown may be old, so nothing can be tapped until OBS has sent a fresh one. */
+body.offline .team, body.offline .bottom { opacity: 0.35; pointer-events: none; }
 #status.err { color: var(--danger); }
 </style>
 </head>
@@ -46,7 +49,7 @@ button:disabled { opacity: 0.4; }
 <form id="pin">
   <h1>Rallypoint</h1>
   <p>Enter the PIN shown in the OBS dock.</p>
-  <input id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="PIN">
+  <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN">
   <button type="submit">Start scoring</button>
   <div id="pinErr" role="alert"></div>
 </form>
@@ -55,6 +58,7 @@ button:disabled { opacity: 0.4; }
   <div class="top">
     <div><div class="set" id="setLabel"></div><div class="sub" id="history"></div></div>
   </div>
+  <div id="offline" class="hide" role="alert">Offline — waiting for OBS. Buttons are locked; the score shown may be out of date.</div>
   <div id="banner" role="status" aria-live="polite"></div>
   <div class="teams">
     <section class="team" id="tL"></section>
@@ -72,9 +76,22 @@ button:disabled { opacity: 0.4; }
   'use strict';
   const $ = (id) => document.getElementById(id);
   let ws = null, pin = sessionStorage.getItem('rp-pin') || '', authed = false, st = null, delay = 1000, lastRev = -1;
+  // Online = signed in AND a fresh score arrived on this connection. Until then nothing can be
+  // tapped: OBS is the master copy, a phone never sends actions based on an old score.
+  let online = false, fresh = false, lastHeard = 0, heartbeat = 0, retryTimer = 0;
+  const PING_MS = 3000, DEAD_MS = 7000;
 
   function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
-  function act(action, team) { if (navigator.vibrate) navigator.vibrate(15); send(team ? { type: 'action', action, team } : { type: 'action', action }); }
+  function setOnline(on) {
+    online = on;
+    document.body.classList.toggle('offline', !on);
+    $('offline').classList.toggle('hide', on || !authed);
+  }
+  function act(action, team) {
+    if (!online) { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); return; } // refused: offline
+    if (navigator.vibrate) navigator.vibrate(15);
+    send(team ? { type: 'action', action, team } : { type: 'action', action });
+  }
   function status(text, err) { $('status').textContent = text || ''; $('status').classList.toggle('err', !!err); }
 
   function teamPanel(node, key) {
@@ -123,22 +140,69 @@ button:disabled { opacity: 0.4; }
     teamPanel($('tL'), L); teamPanel($('tR'), R);
   }
 
+  // Drop the current socket (even a half-dead one the browser still thinks is open) and start over.
+  function reconnect(reason) {
+    setOnline(false);
+    clearInterval(heartbeat); heartbeat = 0;
+    clearTimeout(retryTimer); retryTimer = 0;
+    if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (_) {} ws = null; }
+    status(reason || 'Reconnecting…', true);
+    connect();
+  }
+
   function connect() {
-    ws = new WebSocket('ws://' + location.host + '/ws');
-    ws.onopen = () => { delay = 1000; status('Connected'); if (pin) send({ type: 'hello', role: 'phone', pin }); };
-    ws.onmessage = (e) => {
+    fresh = false; lastRev = -1;
+    const sock = new WebSocket('ws://' + location.host + '/ws');
+    ws = sock;
+    sock.onopen = () => {
+      delay = 1000; lastHeard = Date.now(); status('Connected');
+      if (pin) send({ type: 'hello', role: 'phone', pin });
+      // Heartbeat: a dead connection (Wi-Fi drop, phone asleep) is noticed within DEAD_MS.
+      clearInterval(heartbeat);
+      heartbeat = setInterval(() => {
+        if (Date.now() - lastHeard > DEAD_MS) { reconnect('Connection lost — reconnecting…'); return; }
+        send({ type: 'ping' });
+      }, PING_MS);
+    };
+    sock.onmessage = (e) => {
+      if (sock !== ws) return;
+      lastHeard = Date.now();
       let msg; try { msg = JSON.parse(e.data); } catch (_) { return; }
-      if (msg.type === 'welcome') { authed = true; sessionStorage.setItem('rp-pin', pin); $('pin').classList.add('hide'); $('app').classList.remove('hide'); status(''); }
+      if (msg.type === 'pong') {
+        // OBS moved on without us seeing it (a state message got lost): ask for the score again.
+        if (typeof msg.rev === 'number' && msg.rev > lastRev) send({ type: 'sync' });
+        return;
+      }
+      if (msg.type === 'welcome') {
+        authed = true; sessionStorage.setItem('rp-pin', pin); $('pin').classList.add('hide'); $('app').classList.remove('hide'); status('');
+        send({ type: 'sync' }); // always start from OBS's current score
+        setOnline(fresh);
+      }
       else if (msg.type === 'error') {
         if (msg.reason === 'bad pin' || msg.reason === 'too many attempts') {
           authed = false; sessionStorage.removeItem('rp-pin');
           $('app').classList.add('hide'); $('pin').classList.remove('hide');
           $('pinErr').textContent = msg.reason === 'bad pin' ? 'Wrong PIN.' : 'Too many tries — wait a minute.';
         } else status(msg.reason, true);
-      } else if (msg.type === 'state' && msg.rev > lastRev) { lastRev = msg.rev; st = msg.state; render(); }
+      } else if (msg.type === 'state' && msg.rev > lastRev) {
+        lastRev = msg.rev; st = msg.state; fresh = true; render();
+        if (authed) setOnline(true);
+      }
     };
-    ws.onclose = () => { lastRev = -1; status('Reconnecting…', true); setTimeout(connect, delay); delay = Math.min(delay * 2, 8000); };
+    sock.onclose = () => {
+      if (sock !== ws) return;
+      setOnline(false);
+      clearInterval(heartbeat); heartbeat = 0;
+      status('Reconnecting…', true);
+      retryTimer = setTimeout(connect, delay); delay = Math.min(delay * 2, 8000);
+    };
   }
+
+  // Phone woke up / tab came back / network came back: never trust the old connection, resync.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pin) reconnect('Syncing with OBS…'); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && pin) reconnect('Syncing with OBS…'); });
+  window.addEventListener('online', () => { if (pin) reconnect('Syncing with OBS…'); });
+  window.addEventListener('offline', () => setOnline(false));
 
   $('pin').onsubmit = (e) => {
     e.preventDefault();
@@ -147,6 +211,7 @@ button:disabled { opacity: 0.4; }
   };
   $('undo').onclick = () => act('undo');
   $('swap').onclick = () => act('swapSides');
+  setOnline(false);
   if (pin) connect(); else { $('pinInput').focus(); connect(); }
 })();
 </script>

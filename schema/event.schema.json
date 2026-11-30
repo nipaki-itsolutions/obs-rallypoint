@@ -366,7 +366,8 @@
                 "swapSides",
                 "loadMatch",
                 "undo",
-                "setServer"
+                "setServer",
+                "cancelTimeout"
               ]
             },
             "team": {

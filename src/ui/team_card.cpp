@@ -124,6 +124,11 @@ TeamCard::TeamCard(Controller *controller, bool compact, QWidget *parent)
 	serve_->setObjectName("serve");
 	serve_->setCheckable(true);
 	timeout_ = new QPushButton(this);
+	// Separate on purpose: gives back a timeout taken by mistake without undoing anything else.
+	cancelTimeout_ = new QPushButton(QStringLiteral("\u21B6"), this); // ↶
+	cancelTimeout_->setObjectName("cancelTimeout");
+	cancelTimeout_->setFixedWidth(size::buttonStandard + 4);
+	cancelTimeout_->setMinimumHeight(size::buttonStandard);
 	// Let buttons shrink below their text width so both cards always fit the dock (300 px
 	// minimum); otherwise the second card is clipped. The points keep their 2-digit minimum.
 	for (QPushButton *b : {plus_, minus_, serve_, timeout_})
@@ -140,13 +145,18 @@ TeamCard::TeamCard(Controller *controller, bool compact, QWidget *parent)
 		row->addWidget(minus_);
 		row->addWidget(serve_);
 		row->addWidget(timeout_);
+		row->addWidget(cancelTimeout_);
 		body->addLayout(row);
 	} else {
 		auto *grid = new QGridLayout();
 		grid->setSpacing(size::space2);
 		grid->addWidget(minus_, 0, 0);
 		grid->addWidget(serve_, 0, 1);
-		grid->addWidget(timeout_, 1, 0, 1, 2);
+		auto *timeoutRow = new QHBoxLayout();
+		timeoutRow->setSpacing(size::space2);
+		timeoutRow->addWidget(timeout_, 1);
+		timeoutRow->addWidget(cancelTimeout_);
+		grid->addLayout(timeoutRow, 1, 0, 1, 2);
 		body->addLayout(grid);
 	}
 
@@ -170,6 +180,10 @@ TeamCard::TeamCard(Controller *controller, bool compact, QWidget *parent)
 	connect(timeout_, &QPushButton::clicked, this, [this] {
 		if (controller_)
 			controller_->apply(Action::timeout(team_));
+	});
+	connect(cancelTimeout_, &QPushButton::clicked, this, [this] {
+		if (controller_)
+			controller_->apply(Action::cancelTimeout(team_));
 	});
 }
 
@@ -272,6 +286,10 @@ void TeamCard::refresh(TeamId team, const Team &team_data, const MatchState &s, 
 	serve_->setToolTip(locked ? lockedTip : QString());
 	timeout_->setEnabled(!locked && !s.finished && left > 0);
 	timeout_->setToolTip(locked ? lockedTip : left <= 0 ? T("Score.NoTimeoutsLeft") : timeout_->accessibleName());
+	const int used = s.timeoutsUsed[team];
+	cancelTimeout_->setEnabled(!locked && !s.finished && used > 0);
+	cancelTimeout_->setAccessibleName(T("Score.CancelTimeoutOf").arg(name));
+	cancelTimeout_->setToolTip(locked ? lockedTip : used > 0 ? T("Score.CancelTimeout.Tip").arg(name) : T("Score.CancelTimeout.None"));
 }
 
 } // namespace rp::ui

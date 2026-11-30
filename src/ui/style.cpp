@@ -4,6 +4,7 @@
 #include <util/bmem.h>
 
 #include <QFontDatabase>
+#include <QAbstractSlider>
 #include <QAbstractSpinBox>
 #include <QComboBox>
 #include <QEvent>
@@ -127,7 +128,8 @@ protected:
 	{
 		if (ev->type() == QEvent::Wheel) {
 			auto *w = qobject_cast<QWidget *>(obj);
-			if (w && !w->hasFocus()) {
+			// Sliders (scoreboard size) never take the wheel, even when focused: click or drag only.
+			if (w && (!w->hasFocus() || qobject_cast<QAbstractSlider *>(w))) {
 				ev->ignore(); // not accepted: Qt passes it on to the parent (scroll area)
 				return true;  // and the box itself never sees it
 			}
@@ -148,6 +150,9 @@ void guardWheel(QWidget *root)
 		protect(w);
 	for (QComboBox *w : root->findChildren<QComboBox *>())
 		protect(w);
+	for (QAbstractSlider *w : root->findChildren<QAbstractSlider *>())
+		if (!qobject_cast<QScrollBar *>(w)) // scrollbars keep scrolling with the wheel
+			protect(w);
 }
 
 void fixButtonHeights(QWidget *root)

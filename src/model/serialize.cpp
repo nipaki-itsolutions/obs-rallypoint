@@ -532,6 +532,7 @@ std::optional<Action> actionFromJson(const Json &j)
 	if (name == "point") return needTeam(Action::point(team));
 	if (name == "removePoint") return needTeam(Action::removePoint(team));
 	if (name == "timeout") return needTeam(Action::timeout(team));
+	if (name == "cancelTimeout") return needTeam(Action::cancelTimeout(team));
 	if (name == "setServe") {
 		std::optional<TeamId> left;
 		TeamId l = TeamId::A;

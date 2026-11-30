@@ -13,6 +13,7 @@
 #include <QDateTime>
 #include <QHostAddress>
 #include <QPointer>
+#include <QUdpSocket>
 #include <QMetaObject>
 #include <QNetworkInterface>
 
@@ -48,6 +49,7 @@ LogTexts localizedLogTexts()
 	x.setEndedManually = t("LogText.SetEndedManually");
 	x.matchWon = t("LogText.MatchWon");
 	x.timeout = t("LogText.Timeout");
+	x.cancelTimeout = t("LogText.CancelTimeout");
 	x.serve = t("LogText.Serve");
 	x.toss = t("LogText.Toss");
 	x.swapSides = t("LogText.SwapSides");
@@ -379,30 +381,77 @@ QString Controller::overlayUrl(const QString &view) const
 	return QString::fromStdString(server_.overlayUrl(view.toStdString()));
 }
 
-QString Controller::phoneUrl() const
+QStringList Controller::phoneUrls() const
 {
 	if (!server_.running() || !session_->event().settings.phoneScoring.enabled)
 		return {};
-	// Prefer a private LAN address (192.168.x, 10.x, 172.16-31.x) on an interface that is up.
-	QString best;
+
+	// The address Windows uses for this PC's normal network: ask the routing table which local
+	// address a connection to the internet would use. A UDP "connect" only picks the route,
+	// it sends nothing (192.0.2.1 is a documentation address that is never contacted anyway).
+	QString routed;
+	{
+		QUdpSocket probe;
+		probe.connectToHost(QHostAddress(QStringLiteral("192.0.2.1")), 9);
+		if (probe.waitForConnected(200))
+			routed = probe.localAddress().toString();
+		probe.abort();
+	}
+
+	auto isPrivate = [](quint32 v) { return (v >> 24) == 10 || (v >> 16) == 0xC0A8 || (v >> 20) == 0xAC1; };
+	// Adapters a phone can never reach: virtual switches (Hyper-V / WSL / Docker), VM host-only
+	// networks, VPN tunnels.
+	auto isVirtual = [](const QNetworkInterface &nif) {
+		if (nif.type() == QNetworkInterface::Virtual || nif.type() == QNetworkInterface::Loopback)
+			return true;
+		const QString n = nif.humanReadableName().toLower();
+		static const char *const kVirtual[] = {"vethernet", "hyper-v", "wsl",     "virtualbox", "vmware", "vmnet",
+						       "docker",    "tailscale", "zerotier", "vpn",        "tap-",   "loopback"};
+		for (const char *k : kVirtual)
+			if (n.contains(QLatin1String(k)))
+				return true;
+		return false;
+	};
+
+	struct Candidate {
+		QString ip;
+		int rank; // lower = better
+	};
+	std::vector<Candidate> found;
 	for (const QNetworkInterface &nif : QNetworkInterface::allInterfaces()) {
 		const auto flags = nif.flags();
 		if (!(flags & QNetworkInterface::IsUp) || !(flags & QNetworkInterface::IsRunning) ||
 		    (flags & QNetworkInterface::IsLoopBack))
 			continue;
+		const bool virt = isVirtual(nif);
 		for (const QNetworkAddressEntry &e : nif.addressEntries()) {
-			const QHostAddress a = e.ip();
-			if (a.protocol() != QAbstractSocket::IPv4Protocol)
+			const QHostAddress addr = e.ip();
+			if (addr.protocol() != QAbstractSocket::IPv4Protocol || !isPrivate(addr.toIPv4Address()))
 				continue;
-			const quint32 v = a.toIPv4Address();
-			const bool priv = (v >> 24) == 10 || (v >> 16) == 0xC0A8 || ((v >> 20) == 0xAC1);
-			if (priv && best.isEmpty())
-				best = a.toString();
+			const QString ip = addr.toString();
+			int rank = 2;                     // a real adapter
+			if (ip == routed)
+				rank = 0;                 // the PC's main network: best guess for the phone
+			else if (ip.startsWith(QLatin1String("192.168.137.")))
+				rank = 3;                 // Windows mobile hotspot: only if the phone uses it
+			if (virt)
+				rank = 9;                 // never reachable from a phone
+			found.push_back({ip, rank});
 		}
 	}
-	if (best.isEmpty())
-		return {};
-	return QStringLiteral("http://%1:%2/phone").arg(best).arg(server_.port());
+	std::stable_sort(found.begin(), found.end(), [](const Candidate &x, const Candidate &y) { return x.rank < y.rank; });
+
+	QStringList urls;
+	for (const Candidate &c : found)
+		if (c.rank < 9)
+			urls << QStringLiteral("http://%1:%2/phone").arg(c.ip).arg(server_.port());
+	return urls;
+}
+
+QString Controller::phoneUrl() const
+{
+	const QStringList urls = phoneUrls();
+	return urls.isEmpty() ? QString() : urls.front();
 }
 
 Json Controller::currentState() const
@@ -690,6 +739,7 @@ void Controller::loadPrefs()
 	lastTab_ = std::clamp((*j)["lastTab"].asInt(0), 0, 3);
 	const int secs = v["serverTagSeconds"].asInt(0);
 	vis_.serverTagSeconds = secs <= 0 ? 0 : std::clamp(secs, 3, 30);
+	vis_.logoScale = std::clamp(std::round(v["logoScale"].asNumber(1.0) * 20.0) / 20.0, 0.5, 2.0);
 }
 
 void Controller::showServerTag()
@@ -718,6 +768,16 @@ void Controller::setServerTagSeconds(int seconds)
 	emit graphicsChanged();
 }
 
+void Controller::setLogoScale(double scale)
+{
+	const double s = std::clamp(std::round(scale * 20.0) / 20.0, 0.5, 2.0);
+	if (std::abs(vis_.logoScale - s) < 1e-9)
+		return;
+	vis_.logoScale = s;
+	savePrefs();
+	emit graphicsChanged();
+}
+
 void Controller::savePrefs()
 {
 	if (!prefsSaver_)
@@ -728,6 +788,7 @@ void Controller::savePrefs()
 		if (bool *f = visField(vis_, key))
 			v.set(key, *f);
 	v.set("serverTagSeconds", vis_.serverTagSeconds);
+	v.set("logoScale", vis_.logoScale);
 	j.set("visibility", std::move(v));
 	j.set("locked", locked_);
 	j.set("lastTab", lastTab_);

@@ -71,7 +71,7 @@ QString dockStyleSheet();
 void uniformButtonHeights(QWidget *root, int px);
 
 // Live-safety: number boxes and drop-downs under `root` ignore the mouse wheel unless they have
-// keyboard focus (clicked into), so scrolling a dialog or the dock can't silently change rules,
+// keyboard focus (clicked into); sliders ignore it always (click / drag only), so scrolling a dialog or the dock can't silently change rules,
 // the server or a setting. The wheel scrolls the surrounding page instead.
 void guardWheel(QWidget *root);
 

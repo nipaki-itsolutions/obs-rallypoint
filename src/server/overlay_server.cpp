@@ -443,6 +443,29 @@ void OverlayServer::handleWsMessage(const std::string &connId, const std::string
 		return;
 	}
 
+	// Phone heartbeat: answer with the newest state revision so the phone can tell it missed one.
+	if (mtype == "ping") {
+		Json pong = Json::object();
+		pong.set("type", "pong");
+		{
+			std::lock_guard<std::mutex> lk(mu_);
+			pong.set("rev", static_cast<double>(rev_));
+		}
+		ws.sendText(pong.dump());
+		return;
+	}
+	// Resend the current state (after a reconnect, a missed update, or the phone waking up).
+	if (mtype == "sync") {
+		std::string last;
+		{
+			std::lock_guard<std::mutex> lk(mu_);
+			last = lastStateMsg_;
+		}
+		if (!last.empty())
+			ws.sendText(last);
+		return;
+	}
+
 	if (mtype == "action") {
 		ActionHandler handler;
 		bool allowed = false;

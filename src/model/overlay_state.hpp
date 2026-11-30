@@ -28,6 +28,8 @@ struct Visibility {
 	// so with auto-hide off the tag stays down until the next show request.
 	int serverTagHideId = 0;
 	bool serverTagHeld = false;
+	// Event logo size, independent of the scoreboard size: 0.5 .. 2.0 (1 = design size).
+	double logoScale = 1.0;
 };
 
 // Event-relative logo path ("assets/x.png") → URL served by the plugin ("/assets/x.png").

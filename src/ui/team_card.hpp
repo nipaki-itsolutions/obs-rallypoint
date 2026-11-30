@@ -47,6 +47,7 @@ private:
 	QPushButton *minus_ = nullptr;
 	QPushButton *serve_ = nullptr;
 	QPushButton *timeout_ = nullptr;
+	QPushButton *cancelTimeout_ = nullptr; // give a mistaken timeout back
 	QWidget *serverRow_ = nullptr;
 	QComboBox *server_ = nullptr;
 	QPushButton *showServer_ = nullptr;

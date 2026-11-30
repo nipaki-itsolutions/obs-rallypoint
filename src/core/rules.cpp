@@ -99,7 +99,8 @@ const char *str(StatusKind k) noexcept
 
 namespace {
 constexpr const char *kActionNames[] = {"point",     "removePoint", "setServe",  "timeout", "endSet",
-					"resetMatch", "swapSides",  "loadMatch", "undo",    "setServer"};
+					"resetMatch", "swapSides",  "loadMatch", "undo",    "setServer",
+					"cancelTimeout"};
 constexpr const char *kLogKinds[] = {"point", "set", "match", "timeout", "fix", "undo", "load"};
 } // namespace
 
@@ -146,6 +147,7 @@ const char *str(Reject r) noexcept
 	case Reject::SetTied: return "setTied";
 	case Reject::NothingToUndo: return "nothingToUndo";
 	case Reject::BadMatch: return "badMatch";
+	case Reject::NoTimeoutToCancel: return "noTimeoutToCancel";
 	}
 	return "none";
 }
@@ -159,6 +161,7 @@ const char *str(EventName e) noexcept
 	case EventName::TimeoutStarted: return "timeoutStarted";
 	case EventName::TechnicalTimeout: return "technicalTimeout";
 	case EventName::CourtChange: return "courtChange";
+	case EventName::TimeoutCancelled: return "timeoutCancelled";
 	}
 	return "";
 }

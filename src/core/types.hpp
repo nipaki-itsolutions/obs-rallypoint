@@ -142,7 +142,8 @@ enum class ActionType : std::uint8_t {
 	SwapSides,
 	LoadMatch,
 	Undo,
-	SetServer, // pick the serving player (override / substitution)
+	SetServer,     // pick the serving player (override / substitution)
+	CancelTimeout, // give a team's timeout back (taken by mistake); undoable like any action
 };
 
 const char *str(ActionType t) noexcept;
@@ -163,6 +164,7 @@ struct Action {
 		Action a; a.type = ActionType::SetServe; a.team = t; a.left = left; return a;
 	}
 	static Action timeout(TeamId t) { Action a; a.type = ActionType::Timeout; a.team = t; return a; }
+	static Action cancelTimeout(TeamId t) { Action a; a.type = ActionType::CancelTimeout; a.team = t; return a; }
 	static Action endSet() { Action a; a.type = ActionType::EndSet; return a; }
 	static Action resetMatch() { Action a; a.type = ActionType::ResetMatch; return a; }
 	static Action swapSides() { Action a; a.type = ActionType::SwapSides; return a; }
@@ -183,11 +185,12 @@ enum class Reject : std::uint8_t {
 	SetTied,
 	NothingToUndo,
 	BadMatch,
+	NoTimeoutToCancel,
 };
 
 const char *str(Reject r) noexcept;
 
-enum class EventName : std::uint8_t { PointBanner, SetWon, MatchWon, TimeoutStarted, TechnicalTimeout, CourtChange };
+enum class EventName : std::uint8_t { PointBanner, SetWon, MatchWon, TimeoutStarted, TechnicalTimeout, CourtChange, TimeoutCancelled };
 
 const char *str(EventName e) noexcept;
 

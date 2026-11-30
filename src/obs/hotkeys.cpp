@@ -39,6 +39,8 @@ Hotkeys::Hotkeys(Controller *controller)
 		{"rallypoint.serve_right", "Hotkey.ServeRight", [](Controller &c) { c.applySide(ActionType::SetServe, Side::Right); }},
 		{"rallypoint.timeout_left", "Hotkey.TimeoutLeft", [](Controller &c) { c.applySide(ActionType::Timeout, Side::Left); }},
 		{"rallypoint.timeout_right", "Hotkey.TimeoutRight", [](Controller &c) { c.applySide(ActionType::Timeout, Side::Right); }},
+		{"rallypoint.cancel_timeout_left", "Hotkey.CancelTimeoutLeft", [](Controller &c) { c.applySide(ActionType::CancelTimeout, Side::Left); }},
+		{"rallypoint.cancel_timeout_right", "Hotkey.CancelTimeoutRight", [](Controller &c) { c.applySide(ActionType::CancelTimeout, Side::Right); }},
 		{"rallypoint.undo", "Hotkey.Undo", [](Controller &c) { c.apply(Action::undo()); }},
 		{"rallypoint.swap", "Hotkey.Swap", [](Controller &c) { c.apply(Action::swapSides()); }},
 		{"rallypoint.toggle_onair", "Hotkey.ToggleOnAir", [](Controller &c) { c.toggleOnAir(); }},

@@ -35,7 +35,7 @@ bool Vendor::registerVendor()
 		{"Timeout", "timeout"},       {"EndSet", "endSet"},               {"Undo", "undo"},
 		{"SwapSides", "swapSides"},   {"LoadNextMatch", "loadNextMatch"}, {"SetVisible", "setVisible"},
 		{"SetScale", "setScale"},     {"SetTheme", "setTheme"},           {"GetState", "getState"},
-		{"SetServer", "setServer"},
+		{"SetServer", "setServer"},   {"CancelTimeout", "cancelTimeout"},
 	};
 	for (const auto &n : names) {
 		auto r = std::make_unique<Request>(Request{this, n.first, n.second});

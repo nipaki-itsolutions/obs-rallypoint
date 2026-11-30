@@ -11,6 +11,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 #include <filesystem>
 #include <functional>
@@ -52,6 +53,8 @@ public:
 	void setVisible(const QString &key, bool visible);
 	// Server tag auto-hide: 0 = always shown, otherwise 3..30 s after each server change.
 	void setServerTagSeconds(int seconds);
+	// Event logo size (0.5 .. 2.0, step 0.05), independent of the scoreboard size.
+	void setLogoScale(double scale);
 	// Explicit request to show the server tag (turns the Server tag switch on if it was off).
 	void showServerTag();
 	// Quick hide: takes the tag off now (the Server tag switch stays on).
@@ -99,6 +102,8 @@ public:
 	QString overlayUrl(const QString &view) const;
 	// LAN URL of the phone scoring page, or empty when phone scoring is off.
 	QString phoneUrl() const;
+	// Every phone address worth trying, best first (the PC's main network; virtual adapters left out).
+	QStringList phoneUrls() const;
 	// True when overlays were connected and all of them dropped (dock shows the red bar).
 	bool overlayLost() const { return overlayLost_; }
 

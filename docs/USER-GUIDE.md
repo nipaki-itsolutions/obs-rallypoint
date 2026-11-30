@@ -37,9 +37,9 @@ merge with the ones already there.
 
 | Tab | What it does |
 |---|---|
-| **Score** | **ON AIR** shows or hides every graphic. Each team card has +1, −1, Serve and Timeout (the dots show timeouts left). Below are **Swap sides**, **End set** and **Reset match**, then the set history. |
+| **Score** | **ON AIR** shows or hides every graphic. Each team card has +1, −1, Serve and Timeout (the dots show timeouts left). The small **↶** button next to Timeout gives that team's last timeout back if it was taken by mistake: only the timeout is undone, points scored since stay, and it can itself be undone. Below are **Swap sides**, **End set** and **Reset match**, then the set history. |
 | **Queue** | The day's matches, numbered #1, #2… in the same order as the queue editor, each tagged NOW / NEXT / LATER / DONE. **Load next match** switches to the next one, and Undo goes back. **Edit queue…** opens the queue editor. **Export event…** / **Import event…** save or load the whole event (see §7). |
-| **Graphics** | Theme, camera view, scoreboard size (50–150 %, presets S/M/L/XL) and switches for each graphic. **Copy overlay URL** is for a Browser Source you add yourself. **Score from your phone** has step-by-step phone setup (see §8). |
+| **Graphics** | Theme, camera view, scoreboard size (50–150 %, presets S/M/L/XL), **Event logo size** (50–200 %, independent of the scoreboard size) and switches for each graphic. Sliders only change when clicked or dragged, never with the mouse wheel. **Copy overlay URL** is for a Browser Source you add yourself. **Score from your phone** has step-by-step phone setup (see §8). |
 | **Log** | Every action with stream time. Undone entries are struck through. **Export CSV…** saves the log. **Copy video chapters** puts YouTube chapter lines on the clipboard. |
 
 - **Undo (↶)** reverses the last action, including a set or match win, a loaded match or a
@@ -162,13 +162,24 @@ The same steps are in the dock: **Graphics → Score from your phone**.
 4. **Open the page.** The Graphics tab now shows an address like
    `http://192.168.1.20:47290/phone` and a QR code. Scan the code with the phone's camera, or
    type the address into its browser. The QR code contains only the address, never the PIN.
-5. **Enter the PIN** and tap **Start scoring**.
+5. **Enter the PIN** and tap **Start scoring**. The dock shows the PIN as •••• so it never
+   appears on a capture by accident; press **Show PIN** to see it for 10 seconds. In Match
+   setup the PIN box is hidden too; tick **Show** next to it to read it.
 6. **Score.** The phone has +1 / −1 for each team, Serve, Timeout, Swap sides and Undo.
    Everything it does is logged in the dock and can be undone there as usual.
+
+OBS always keeps the real score; the phone only shows it. If the connection drops (Wi-Fi blip,
+phone screen locked, walked out of range) the phone shows a red **Offline — waiting for OBS**
+banner and locks its buttons, so nothing can be scored from an old score. It reconnects by
+itself, picks up the current score from OBS (including points scored in the dock meanwhile) and
+unlocks. When the phone wakes up or the browser tab comes back, it always re-syncs first.
 
 If the page doesn't open on the phone:
 
 - Check the phone really is on the same Wi-Fi (not mobile data, not a guest network).
+- Try the other addresses listed under the QR code ("If the phone can't open it, try: …"). Rallypoint
+  shows the address of the PC's main network first and leaves out virtual adapters
+  (Hyper-V / WSL, VirtualBox, VMware, VPNs) that a phone can never reach.
 - In Windows **Settings → Network & internet**, set the PC's network to **Private**.
 - In **Windows Defender Firewall → Allow an app**, make sure OBS Studio is allowed on Private
   networks.

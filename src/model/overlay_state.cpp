@@ -33,6 +33,7 @@ Json visibilityToJson(const Visibility &v)
 	j.set("logoCard", on && v.logoCard);
 	j.set("serverTag", on && v.serverTag);
 	j.set("serverTagSeconds", v.serverTagSeconds);
+	j.set("logoScale", v.logoScale);
 	j.set("serverTagShowId", v.serverTagShowId);
 	j.set("serverTagHideId", v.serverTagHideId);
 	j.set("serverTagHeld", v.serverTagHeld);

@@ -197,6 +197,9 @@
     const u = window.innerWidth / 1280, scale = Math.min(1.5, Math.max(0.5, Number(s.scale) || 1)), k = u * scale;
     docStyle.setProperty('--u', String(u));
     docStyle.setProperty('--scale', String(scale));
+    // Event logos have their own size, independent of the scoreboard size.
+    const logoScale = Math.min(2, Math.max(0.5, Number(v.logoScale) || 1));
+    docStyle.setProperty('--logo-scale', String(logoScale));
     docStyle.setProperty('--safe', String(s.safeArea != null ? s.safeArea : 0.05));
     let anim = opts.animation === false ? 'none' : (s.animation || 'slide-flip');
     if (s.reduceMotion) anim = 'none';
@@ -291,7 +294,10 @@
     if (view === 'endline') { if (layout !== 'rotate') layout = 'row'; if (corner === 'top-left') corner = 'top-right'; if (corner === 'bottom-left') corner = 'bottom-right'; }
     if (view === 'side' && (layout === 'beside' || layout === 'under') && !v.scoreboard) layout = 'row';
 
-    const src = (side) => logos.filter((l) => !side || l.side === side).map((l) => l.src);
+    // One order everywhere: Left logos first, then Right (each side keeps the order it was added in),
+    // so the logo card, a single-corner row, the strip under the scoreboard and the rotation match
+    // the left / right corners.
+    const src = (side) => (side ? logos.filter((l) => l.side === side) : logos.filter((l) => l.side !== 'R').concat(logos.filter((l) => l.side === 'R'))).map((l) => l.src);
     const want = { 'top-left': [], 'top-right': [], 'bottom-left': [], 'bottom-right': [] };
     let besideL = [], besideR = [], under = [], rot = [];
     if (on) {
@@ -488,6 +494,7 @@
     if (!prev) return;
     if (name === 'timeoutStarted') startCountdown('team', data.team, data.seconds || (prev.match.rules && prev.match.rules.timeoutSeconds) || 30);
     else if (name === 'technicalTimeout') startCountdown('tto', null, data.seconds || 30);
+    else if (name === 'timeoutCancelled') { if (timeoutTag && timeoutTag.kind === 'team' && timeoutTag.team === data.team) stopCountdown(); }
     else if (name === 'challenge') { challenge = { team: data.team, result: data.result, until: Date.now() + 8000 }; setTimeout(() => prev && render(prev), 8100); }
     render(prev);
   }
