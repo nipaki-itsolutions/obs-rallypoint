@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Program output, side-view camera</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ffc72c}a:hover{color:#ffe08a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #24364a; font-family: Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #c4683a; clip-path: polygon(5% 90%, 95% 90%, 82% 44%, 18% 44%)"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #e9eef3; clip-path: polygon(5% 90%, 95% 90%, 82% 44%, 18% 44%, 18.5% 44.6%, 81.5% 44.6%, 94.2% 89.4%, 5.8% 89.4%, 18.5% 44.6%, 18% 44%)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 639px; width: 3px; top: 317px; height: 331px; background: #f4f6f8"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(10,14,20,0.5); clip-path: polygon(49.6% 20%, 50.4% 20%, 50.4% 74%, 49.6% 74%)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 632px; width: 16px; top: 140px; height: 8px; background: #f4f6f8"></div>
+  <div aria-hidden="true" style="position: absolute; left: 638px; width: 5px; top: 140px; height: 520px; background: #0e141e"></div>
+  <div style="position: absolute; left: 300px; top: 270px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #f4f6f8; text-transform: uppercase">{{L.name}} side</div>
+  <div style="position: absolute; right: 300px; top: 270px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #f4f6f8; text-transform: uppercase">{{R.name}} side</div>
+  <div style="position: absolute; right: 72px; bottom: 44px; font-size: 12px; letter-spacing: 0.12em; color: #d5dde6; text-transform: uppercase">Side-view camera feed (placeholder)</div>
+  <sc-if value="{{logoCorner}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; right: 64px; top: 36px">
+      <sc-if value="{{layoutRow}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px; background: rgba(10,16,28,0.45); border-radius: 12px">
+          <sc-for list="{{logos}}" as="p" hint-placeholder-count="3">
+            <div style="width: 80px; height: 80px; border: 2px dashed #d5dde6; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #ffffff">EVENT<br>LOGO {{p.n}}</div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{layoutRotate}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div style="width: 96px; height: 96px; border: 2px dashed #d5dde6; border-radius: 12px; background: rgba(10,16,28,0.35); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #ffffff">EVENT<br>LOGO 1</div>
+          <div aria-label="{{rotateLabel}}" style="display: flex; gap: 4px">
+            <sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: {{d.bg}}"></span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <div aria-hidden="true" style="position: absolute; left: 64px; right: 64px; top: 36px; bottom: 36px; border: 1px dashed rgba(255,255,255,0.35)"></div>
+  <div style="position: absolute; left: 72px; bottom: 44px; font-size: 11px; color: #d5dde6; letter-spacing: 0.08em">SAFE AREA (5%)</div>
+
+  <sc-if value="{{layoutCorners}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 64px; top: 36px; display: flex; gap: 10px; padding: 8px; background: rgba(10,16,28,0.45); border-radius: 12px">
+      <sc-for list="{{leftLogos}}" as="p" hint-placeholder-count="2"><div style="width: 80px; height: 80px; border: 2px dashed #d5dde6; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #ffffff">EVENT<br>LOGO {{p.n}}</div></sc-for>
+    </div>
+    <div style="position: absolute; right: 64px; top: 36px; display: flex; gap: 10px; padding: 8px; background: rgba(10,16,28,0.45); border-radius: 12px">
+      <sc-for list="{{rightLogos}}" as="p" hint-placeholder-count="2"><div style="width: 80px; height: 80px; border: 2px dashed #d5dde6; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #ffffff">EVENT<br>LOGO {{p.n}}</div></sc-for>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%) scale({{scale}}); transform-origin: bottom center; display: flex; align-items: flex-start; gap: 12px; filter: drop-shadow(0 10px 24px rgba(0,0,0,0.45))">
+  <sc-if value="{{layoutBeside}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; gap: 8px; margin-top: 18px; padding: 6px; background: #0a101c; border-radius: 8px">
+      <sc-for list="{{leftLogos}}" as="p" hint-placeholder-count="2"><div style="width: 64px; height: 64px; border: 2px dashed #8d9ab0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff">LOGO {{p.n}}</div></sc-for>
+    </div>
+  </sc-if>
+  <div style="display: flex; flex-direction: column; align-items: center">
+    <div style="display: flex; align-items: stretch; height: 26px; border-radius: 6px 6px 0 0; overflow: hidden; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase">
+      <div style="display: flex; align-items: center; padding: 0 14px; background: #0a101c; color: #b9c5d6">[Event name] · Set 4</div>
+      <div style="display: flex; align-items: center; padding: 0 14px; background: #ffffff; color: #0a101c">Set point · Alpha</div>
+    </div>
+    <div style="display: flex; align-items: stretch; height: 60px; background: #121b2d; border-radius: 6px; overflow: hidden">
+      <sc-if value="{{logoOnBug}}" hint-placeholder-val="{{ true }}">
+        <div style="width: 64px; background: #0a101c; border-right: 1px solid #24314a; display: flex; align-items: center; justify-content: center">
+          <div style="width: 44px; height: 44px; border: 2px dashed #8d9ab0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: #d5dde6">LOGO</div>
+        </div>
+      </sc-if>
+      <div style="display: flex"><span style="width: 8px; background: {{L.color}}"></span><span style="width: 4px; background: {{L.color2}}"></span></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 0 16px; min-width: 150px; justify-content: flex-end"><div style="display: flex; gap: 4px"><div style="width: 36px; height: 36px; border-radius: 50%; border: 2px dashed #8d9ab0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff">{{L.k}}1</div><div style="width: 36px; height: 36px; border-radius: 50%; border: 2px dashed #8d9ab0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff">{{L.k}}2</div></div>
+        <sc-if value="{{L.serving}}" hint-placeholder-val="{{ true }}">
+          <svg role="img" aria-label="Serving" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffc72c" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 0 0 20M2.5 9c5 1 11 0 15-5M5 19c3-5 9-8 16-7"></path></svg>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #ffffff; letter-spacing: 0.02em; line-height: 1">{{L.name}}</span><span style="font-size: 11px; font-weight: 500; color: #b9c5d6; margin-top: 3px; white-space: nowrap">{{L.sub}}</span></div>
+      </div>
+      <div style="display: flex; align-items: center; padding: 0 14px; background: #1d2a43; font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #ffffff">{{L.sets}}</div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #ffc72c; font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 800; color: #0a101c; font-variant-numeric: tabular-nums">{{L.pts}}<span style="font-size: 24px">:</span>{{R.pts}}</div>
+      <div style="display: flex; align-items: center; padding: 0 14px; background: #1d2a43; font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #ffffff">{{R.sets}}</div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 0 16px; min-width: 150px">
+        <div style="display: flex; flex-direction: column; align-items: flex-start"><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #ffffff; letter-spacing: 0.02em; line-height: 1">{{R.name}}</span><span style="font-size: 11px; font-weight: 500; color: #b9c5d6; margin-top: 3px; white-space: nowrap">{{R.sub}}</span></div>
+        <div style="display: flex; gap: 4px"><div style="width: 36px; height: 36px; border-radius: 50%; border: 2px dashed #8d9ab0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff">{{R.k}}1</div><div style="width: 36px; height: 36px; border-radius: 50%; border: 2px dashed #8d9ab0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff">{{R.k}}2</div></div>
+        <sc-if value="{{R.serving}}" hint-placeholder-val="{{ false }}">
+          <svg role="img" aria-label="Serving" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffc72c" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 0 0 20M2.5 9c5 1 11 0 15-5M5 19c3-5 9-8 16-7"></path></svg>
+        </sc-if>
+      </div>
+      <div style="display: flex"><span style="width: 4px; background: {{R.color2}}"></span><span style="width: 8px; background: {{R.color}}"></span></div>
+    </div>
+    <sc-if value="{{showHistory}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 2px; margin-top: 2px; font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums">
+        <sc-for list="{{history}}" as="h" hint-placeholder-count="3">
+          <span style="padding: 2px 10px; background: #0a101c; color: #d5dde6; border-radius: 0 0 4px 4px">S{{h.n}} {{h.score}}</span>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{layoutStrip}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 6px 12px; background: rgba(10,16,28,0.85); border-radius: 4px">
+        <sc-for list="{{logos}}" as="p" hint-placeholder-count="3">
+          <div style="width: 44px; height: 44px; border: 2px dashed #b9c5d6; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff">LOGO {{p.n}}</div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+  <sc-if value="{{layoutBeside}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; gap: 8px; margin-top: 18px; padding: 6px; background: #0a101c; border-radius: 8px">
+      <sc-for list="{{rightLogos}}" as="p" hint-placeholder-count="2"><div style="width: 64px; height: 64px; border: 2px dashed #8d9ab0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff">LOGO {{p.n}}</div></sc-for>
+    </div>
+  </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"swapSides":{"editor":"boolean","default":false,"section":"Match"},"scale":{"editor":"range","min":0.6,"max":1.4,"step":0.05,"default":1,"section":"Layout"},"showHistory":{"editor":"boolean","default":true,"section":"Layout"},"logoPlacement":{"editor":"enum","options":["scorebug","corner","both","off"],"default":"both","section":"Event logo"},"logoLayout":{"editor":"enum","options":["left + right corners","beside scoreboard","row","rotate","under scoreboard"],"default":"left + right corners","section":"Event logo"},"logoCount":{"editor":"int","min":1,"max":4,"default":4,"section":"Event logo"},"teamAColor":{"editor":"color","default":"#e0463c","options":["#e0463c","#2f7de1","#1fa37a","#8a4fd8"],"section":"Teams"},"teamBColor":{"editor":"color","default":"#2f7de1","options":["#2f7de1","#e0463c","#f08a24","#1fa37a"],"section":"Teams"},"teamAColor2":{"editor":"color","default":"#ffffff","options":["#ffffff","#ffc72c","#0a101c"],"section":"Teams"},"teamBColor2":{"editor":"color","default":"#ffc72c","options":["#ffc72c","#ffffff","#0a101c"],"section":"Teams"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const swap = this.props.swapSides ?? false;
+    const A = { k: 'A', name: 'ALPHA', sub: '[Team subtitle]', color: this.props.teamAColor ?? '#e0463c', color2: this.props.teamAColor2 ?? '#ffffff', sets: 2, pts: 24, serving: true, hist: [25, 22, 25] };
+    const B = { k: 'B', name: 'BRAVO', sub: '[Team subtitle]', color: this.props.teamBColor ?? '#2f7de1', color2: this.props.teamBColor2 ?? '#ffc72c', sets: 1, pts: 22, serving: false, hist: [21, 25, 19] };
+    const L = swap ? B : A;
+    const R = swap ? A : B;
+    const lp = this.props.logoPlacement ?? 'both';
+    const layout = this.props.logoLayout ?? 'left + right corners';
+    const count = Math.max(1, Math.min(4, this.props.logoCount ?? 4));
+    const logos = Array.from({ length: count }, (_, i) => ({ n: i + 1 }));
+    return {
+      scale: this.props.scale ?? 1,
+      L, R,
+      logos,
+      leftLogos: logos.slice(0, Math.ceil(count / 2)),
+      rightLogos: logos.slice(Math.ceil(count / 2)),
+      layoutCorners: lp !== 'off' && layout === 'left + right corners' && count > 1,
+      layoutBeside: lp !== 'off' && layout === 'beside scoreboard' && count > 1,
+      layoutRow: layout === 'row' || (count === 1 && (layout === 'left + right corners' || layout === 'beside scoreboard')),
+      layoutRotate: layout === 'rotate',
+      layoutStrip: layout === 'under scoreboard' && lp !== 'off',
+      dots: Array.from({ length: count }, (_, i) => ({ bg: i === 0 ? '#ffffff' : 'rgba(255,255,255,0.4)' })),
+      rotateLabel: 'Rotating event logo 1 of ' + count,
+      logoOnBug: lp === 'scorebug' || lp === 'both',
+      logoCorner: lp === 'corner' || lp === 'both',
+      showHistory: this.props.showHistory ?? true,
+      history: [0, 1, 2].map((i) => ({ n: i + 1, score: L.hist[i] + '–' + R.hist[i] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

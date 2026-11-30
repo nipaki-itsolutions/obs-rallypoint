@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overlay variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ffc72c}a:hover{color:#ffe08a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 760px; box-sizing: border-box; padding: 40px; background: #2b303b; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #c3cad6">A · Compact bar (top centre)</span>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,0.4)">
+      <div style="display: flex; align-items: stretch; height: 52px; background: #121b2d; border-radius: 6px 6px 0 0; overflow: hidden">
+        <div style="width: 8px; background: {{teamAColor}}"></div>
+        <div style="display: flex; align-items: center; padding: 0 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #ffffff">ALPHA</div>
+        <div style="display: flex; align-items: center; padding: 0 12px; background: #1d2a43; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; color: #ffffff">2</div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #ffc72c; font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 800; color: #0a101c; font-variant-numeric: tabular-nums">24<span style="font-size: 22px">:</span>22</div>
+        <div style="display: flex; align-items: center; padding: 0 12px; background: #1d2a43; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; color: #ffffff">1</div>
+        <div style="display: flex; align-items: center; padding: 0 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #ffffff">BRAVO</div>
+        <div style="width: 8px; background: {{teamBColor}}"></div>
+      </div>
+      <div style="padding: 4px 14px; background: #0a101c; border-radius: 0 0 6px 6px; color: #b9c5d6; font-size: 11px; font-weight: 700; letter-spacing: 0.12em">SET 4</div>
+    </div>
+    <span style="font-size: 12px; color: #a3abbb; line-height: 1.5">For phones / vertical streams and tight layouts. Same data, one line.</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #c3cad6">B · Full scoreboard (between sets / final)</span>
+    <div style="background: #121b2d; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.4)">
+      <div style="display: flex; justify-content: space-between; padding: 10px 16px; background: #0a101c; color: #b9c5d6; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase"><span>End of set 3</span><span>[Event name]</span></div>
+      <div style="display: grid; grid-template-columns: 1fr repeat(5, 44px) 64px; padding: 8px 16px; color: #8d9ab0; font-size: 11px; font-weight: 700; letter-spacing: 0.08em"><span>TEAM</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>SETS</span></div>
+      <div style="display: grid; grid-template-columns: 1fr repeat(5, 44px) 64px; align-items: center; padding: 8px 16px; border-top: 1px solid #24314a; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; color: #ffffff">
+        <span style="display: flex; align-items: center; gap: 10px; font-weight: 700"><span style="width: 6px; height: 24px; background: {{teamAColor}}"></span>ALPHA</span>
+        <span style="font-weight: 800">25</span><span style="color: #8d9ab0">22</span><span style="font-weight: 800">25</span><span style="color: #59647a">–</span><span style="color: #59647a">–</span>
+        <span style="font-weight: 800; color: #ffc72c">2</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr repeat(5, 44px) 64px; align-items: center; padding: 8px 16px 14px; border-top: 1px solid #24314a; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; color: #ffffff">
+        <span style="display: flex; align-items: center; gap: 10px; font-weight: 700"><span style="width: 6px; height: 24px; background: {{teamBColor}}"></span>BRAVO</span>
+        <span style="color: #8d9ab0">21</span><span style="font-weight: 800">25</span><span style="color: #8d9ab0">19</span><span style="color: #59647a">–</span><span style="color: #59647a">–</span>
+        <span style="font-weight: 800; color: #ffc72c">1</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #c3cad6">C · Set / match point banner (auto)</span>
+    <div style="display: flex; align-items: stretch; height: 72px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); border-radius: 6px; overflow: hidden">
+      <div style="display: flex; align-items: center; padding: 0 24px; background: #ffc72c; font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: 0.04em; color: #0a101c">MATCH POINT</div>
+      <div style="width: 8px; background: {{teamAColor}}"></div>
+      <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 20px; background: #121b2d">
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #ffffff">ALPHA</span>
+        <span style="font-size: 13px; color: #b9c5d6">Leads 2–1 in sets · 24–22 in set 4</span>
+      </div>
+    </div>
+    <span style="font-size: 12px; color: #a3abbb; line-height: 1.5">Fires automatically when a team is one point from the set or match; hides on the next rally.</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #c3cad6">D · Timeout and video challenge tags</span>
+    <div style="display: flex; align-items: stretch; height: 48px; align-self: flex-start; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.4)">
+      <div style="width: 8px; background: {{teamBColor}}"></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #121b2d; color: #ffffff; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700">TIMEOUT · BRAVO
+        <span aria-label="No timeouts left" style="display: flex; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 1px solid #8d9ab0"></span><span style="width: 10px; height: 10px; border-radius: 50%; border: 1px solid #8d9ab0"></span></span>
+      </div>
+      <div style="display: flex; align-items: center; padding: 0 14px; background: #0a101c; color: #b9c5d6; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">0:27</div>
+    </div>
+    <div style="display: flex; align-items: stretch; height: 48px; align-self: flex-start; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.4)">
+      <div style="display: flex; align-items: center; padding: 0 16px; background: #ffffff; color: #0a101c; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800">VIDEO CHALLENGE</div>
+      <div style="display: flex; align-items: center; padding: 0 16px; background: #121b2d; color: #ffffff; font-size: 14px; font-weight: 600">Ball in / out · requested by Alpha</div>
+    </div>
+    <div style="display: flex; align-items: stretch; height: 48px; align-self: flex-start; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.4)">
+      <div style="display: flex; align-items: center; padding: 0 16px; background: #1fa37a; color: #ffffff; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800">CHALLENGE SUCCESSFUL</div>
+      <div style="display: flex; align-items: center; padding: 0 16px; background: #121b2d; color: #ffffff; font-size: 14px; font-weight: 600">Point to Alpha</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"teamAColor":{"editor":"color","default":"#e0463c","options":["#e0463c","#2f7de1","#1fa37a","#8a4fd8"],"section":"Teams"},"teamBColor":{"editor":"color","default":"#2f7de1","options":["#2f7de1","#e0463c","#f08a24","#1fa37a"],"section":"Teams"},"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { teamAColor: this.props.teamAColor ?? '#e0463c', teamBColor: this.props.teamBColor ?? '#2f7de1' };
+  }
+}
+</script>
+</body>
+</html>

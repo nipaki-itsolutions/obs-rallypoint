@@ -1,0 +1,14 @@
+/* Rallypoint · Arena Gold — tokens from design/tokens.json (overlay.themes.arena-gold). */
+:root {
+  --panel: #0d0d0d; --panel-deep: #0d0d0d; --text: #ffffff; --subtitle: #c9b98f;
+  --sets-bg: #262626; --sets-text: #d4a83a; --score-bg: #d4a83a; --score-text: #0d0d0d;
+  --muted: #c9b98f; --divider: #262626; --radius: 999px; --border: 1px solid #d4a83a;
+  --serve: #d4a83a; --banner-bg: #d4a83a; --banner-text: #0d0d0d;
+}
+
+/* Pill shapes: inner padding so content clears the rounded ends. */
+.side .team.left { padding-left: calc(var(--k) * 18px); }
+.side .team.right { padding-right: calc(var(--k) * 18px); }
+.side .tab, .side .chips span { border-radius: 999px; }
+.side .tab { margin-bottom: calc(var(--k) * 4px); border: var(--border); }
+.endline .bug, .full, .tag, .upnext { border-radius: calc(var(--k) * 18px); }

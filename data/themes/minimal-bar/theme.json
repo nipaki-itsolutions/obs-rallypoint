@@ -1,0 +1,16 @@
+{
+  "id": "minimal-bar",
+  "name": "Minimal Bar",
+  "version": "0.1.0",
+  "author": "Rallypoint contributors",
+  "entry": "index.html",
+  "supports": {
+    "views": [
+      "side",
+      "endline"
+    ],
+    "animation": false,
+    "eventLogos": 4,
+    "teamLogos": 2
+  }
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match setup dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ffc72c}a:hover{color:#ffe08a}
+input,select,button{font-family:inherit;font-size:13px}
+</style>
+</helmet>
+<div style="width: 720px; height: 1480px; box-sizing: border-box; background: #1e2027; color: #e6e9ef; font-family: Inter, system-ui, sans-serif; font-size: 13px; display: flex; flex-direction: column; border: 1px solid #343846">
+  <div style="display: flex; align-items: center; height: 40px; padding: 0 16px; background: #272a33; border-bottom: 1px solid #343846; font-weight: 600">Match setup — Rallypoint</div>
+
+  <div style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="ev" style="font-size: 12px; color: #a3abbb">Event title</label>
+      <input id="ev" defaultValue="[Event name] · Final" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef">
+    </div>
+
+    <fieldset style="border: 1px solid #343846; border-radius: 8px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 12px">
+      <legend style="padding: 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a3abbb">Rules preset</legend>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <label style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; border: 1px solid #ffc72c; background: #2f2b1d"><input type="radio" name="preset" defaultChecked="{{ true }}">Indoor 6v6</label>
+        <label style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37"><input type="radio" name="preset">Beach 2v2</label>
+        <label style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37"><input type="radio" name="preset">Custom</label>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="bo" style="font-size: 12px; color: #a3abbb">Best of</label><select id="bo" defaultValue="5" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option value="1">1 set</option><option value="3">3 sets</option><option value="5">5 sets</option></select></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="pp" style="font-size: 12px; color: #a3abbb">Points per set</label><input id="pp" type="number" defaultValue="25" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="dp" style="font-size: 12px; color: #a3abbb">Deciding set</label><input id="dp" type="number" defaultValue="15" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="to" style="font-size: 12px; color: #a3abbb">Timeouts / set</label><input id="to" type="number" defaultValue="2" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px">
+        <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" defaultChecked="{{ true }}">Win by 2</label>
+        <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" defaultChecked="{{ true }}">Remind to switch sides at 8 in deciding set</label>
+        <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox">Point cap</label>
+      </div>
+    </fieldset>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+      <fieldset style="border: 1px solid #343846; border-radius: 8px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend style="padding: 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a3abbb">Team A (left)</legend>
+        <label for="an" style="font-size: 12px; color: #a3abbb">Name on screen</label>
+        <input id="an" defaultValue="ALPHA" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef">
+        <label for="ans" style="font-size: 12px; color: #a3abbb">Subtitle (school, town or club)</label>
+        <input id="ans" placeholder="[Team subtitle]" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef">
+        <div style="display: flex; gap: 10px; align-items: flex-end">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><label for="as" style="font-size: 12px; color: #a3abbb">Short (3)</label><input id="as" maxLength="3" defaultValue="ALP" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="ac" style="font-size: 12px; color: #a3abbb">Main colour</label><input id="ac" type="color" defaultValue="#e0463c" style="width: 56px; height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; padding: 2px"></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="ac2" style="font-size: 12px; color: #a3abbb">Second colour</label><input id="ac2" type="color" defaultValue="#ffffff" style="width: 56px; height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; padding: 2px"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; color: #a3abbb">Team logo 1</span>
+            <div style="height: 56px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+            <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; color: #a3abbb">Team logo 2</span>
+            <div style="height: 56px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+            <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset style="border: 1px solid #343846; border-radius: 8px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend style="padding: 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a3abbb">Team B (right)</legend>
+        <label for="bn" style="font-size: 12px; color: #a3abbb">Name on screen</label>
+        <input id="bn" defaultValue="BRAVO" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef">
+        <label for="bns" style="font-size: 12px; color: #a3abbb">Subtitle (school, town or club)</label>
+        <input id="bns" placeholder="[Team subtitle]" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef">
+        <div style="display: flex; gap: 10px; align-items: flex-end">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><label for="bs" style="font-size: 12px; color: #a3abbb">Short (3)</label><input id="bs" maxLength="3" defaultValue="BRA" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="bc" style="font-size: 12px; color: #a3abbb">Main colour</label><input id="bc" type="color" defaultValue="#2f7de1" style="width: 56px; height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; padding: 2px"></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="bc2" style="font-size: 12px; color: #a3abbb">Second colour</label><input id="bc2" type="color" defaultValue="#ffc72c" style="width: 56px; height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; padding: 2px"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; color: #a3abbb">Team logo 1</span>
+            <div style="height: 56px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+            <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; color: #a3abbb">Team logo 2</span>
+            <div style="height: 56px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+            <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <fieldset style="border: 1px solid #343846; border-radius: 8px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 12px">
+      <legend style="padding: 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a3abbb">Event branding</legend>
+      <span style="font-size: 12px; color: #a3abbb">4 event logos, all the same size: 2 on the left, 2 on the right. Drag to reorder; leave a slot empty if you need fewer.</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: #a3abbb">Event logo 1</span>
+          <div style="height: 64px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+          <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          <label for="side1" style="font-size: 11px; color: #a3abbb">Side</label>
+          <select id="side1" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Left</option><option>Right</option></select>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: #a3abbb">Event logo 2</span>
+          <div style="height: 64px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+          <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          <label for="side2" style="font-size: 11px; color: #a3abbb">Side</label>
+          <select id="side2" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Left</option><option>Right</option></select>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: #a3abbb">Event logo 3</span>
+          <div style="height: 64px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+          <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          <label for="side3" style="font-size: 11px; color: #a3abbb">Side</label>
+          <select id="side3" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Right</option><option>Left</option></select>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: #a3abbb">Event logo 4</span>
+          <div style="height: 64px; border: 2px dashed #4a5064; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a3abbb">No logo yet</div>
+          <button style="height: 44px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Choose file…</button>
+          <label for="side4" style="font-size: 11px; color: #a3abbb">Side</label>
+          <select id="side4" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Right</option><option>Left</option></select>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="pl" style="font-size: 12px; color: #a3abbb">Several logos</label><select id="pl" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Left + right corners</option><option>Left + right of scoreboard</option><option>Side by side in one corner</option><option>Rotate in one slot</option><option>Row under scoreboard</option></select></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="lp" style="font-size: 12px; color: #a3abbb">Show logo</label><select id="lp" defaultValue="both" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option value="scorebug">On scorebug (logo 1)</option><option value="corner">Corner</option><option value="both">Scorebug + corner</option><option value="off">Off</option></select></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="lc" style="font-size: 12px; color: #a3abbb">Corner</label><select id="lc" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Top right</option><option>Top left</option><option>Bottom right</option><option>Bottom left</option></select></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="lr" style="font-size: 12px; color: #a3abbb">Rotate every (s)</label><input id="lr" type="number" defaultValue="10" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+      </div>
+      <span style="font-size: 11px; color: #a3abbb">PNG with transparency or SVG, at least 512 px. Logos are copied into the match folder so the overlay still works if the originals move.</span>
+    </fieldset>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 6px"><label for="th" style="font-size: 12px; color: #a3abbb">Overlay theme</label><select id="th" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Broadcast Dark</option><option>Broadcast Light</option><option>Team Colours</option><option>Minimal Bar</option><option>Arena Gold</option><option>Classic LED</option><option>Import custom theme…</option></select></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><label for="sz" style="font-size: 12px; color: #a3abbb">Scoreboard size (%)</label><input id="sz" type="number" min="50" max="150" step="5" defaultValue="100" style="height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><label for="an2" style="font-size: 12px; color: #a3abbb">Animation</label><select id="an2" style="height: 40px; border-radius: 6px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 8px"><option>Slide + score flip</option><option>Fade</option><option>None (lowest CPU)</option></select></div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid #343846; background: #272a33">
+    <button style="height: 44px; padding: 0 18px; border-radius: 6px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Cancel</button>
+    <button style="height: 44px; padding: 0 18px; border-radius: 6px; border: 0; background: #ffc72c; color: #14161c; font-weight: 700">Save and start match</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":1480}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

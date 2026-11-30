@@ -1,0 +1,803 @@
+{
+  "$description": "Test vectors for MatchEngine. Each case: rules, optional start state, a list of actions, and the expected state after all actions. 'pts' shorthand: \"AAB\" = point A, point A, point B. Teams start 0-0, set 1, serve A, unless 'start' says otherwise. 'leftTeamIfFollowing' = expected leftTeam when settings.followCourtChanges is on. 'events' = events emitted by the last action.",
+  "presets": {
+    "indoor": {
+      "bestOf": 5,
+      "points": 25,
+      "decider": 15,
+      "winBy2": true,
+      "cap": null,
+      "timeouts": 2,
+      "switchAtInDecider": 8,
+      "timeoutSeconds": 30,
+      "technicalTimeoutAt": null,
+      "switchAfterEachSet": true
+    },
+    "beach": {
+      "bestOf": 3,
+      "points": 21,
+      "decider": 15,
+      "winBy2": true,
+      "cap": null,
+      "timeouts": 1,
+      "switchEvery": 7,
+      "switchEveryDecider": 5,
+      "timeoutSeconds": 30,
+      "technicalTimeoutAt": 21,
+      "switchAfterEachSet": false
+    }
+  },
+  "cases": [
+    {
+      "name": "Set won at 25-23",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 24,
+          "B": 23
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "set": 2,
+        "points": {
+          "A": 0,
+          "B": 0
+        },
+        "sets": {
+          "A": 1,
+          "B": 0
+        },
+        "history": [
+          {
+            "A": 25,
+            "B": 23
+          }
+        ]
+      }
+    },
+    {
+      "name": "No win at 25-24 (win by 2)",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 24,
+          "B": 24
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "set": 1,
+        "points": {
+          "A": 25,
+          "B": 24
+        },
+        "status": {
+          "kind": "setPoint",
+          "team": "A"
+        }
+      }
+    },
+    {
+      "name": "Long deuce 31-29",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 30,
+          "B": 29
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "set": 2,
+        "sets": {
+          "A": 1,
+          "B": 0
+        },
+        "history": [
+          {
+            "A": 31,
+            "B": 29
+          }
+        ]
+      }
+    },
+    {
+      "name": "Set point at 24-22",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 23,
+          "B": 22
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "status": {
+          "kind": "setPoint",
+          "team": "A"
+        }
+      }
+    },
+    {
+      "name": "Match point when one set from winning",
+      "rules": "indoor",
+      "start": {
+        "set": 4,
+        "sets": {
+          "A": 2,
+          "B": 1
+        },
+        "points": {
+          "A": 23,
+          "B": 20
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "status": {
+          "kind": "matchPoint",
+          "team": "A"
+        }
+      }
+    },
+    {
+      "name": "Deciding set to 15",
+      "rules": "indoor",
+      "start": {
+        "set": 5,
+        "sets": {
+          "A": 2,
+          "B": 2
+        },
+        "points": {
+          "A": 14,
+          "B": 12
+        },
+        "tossNeeded": false
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "finished": true,
+        "sets": {
+          "A": 3,
+          "B": 2
+        },
+        "status": {
+          "kind": "matchWon",
+          "team": "A"
+        }
+      }
+    },
+    {
+      "name": "Points rejected after match won",
+      "rules": "indoor",
+      "start": {
+        "set": 5,
+        "sets": {
+          "A": 2,
+          "B": 2
+        },
+        "points": {
+          "A": 14,
+          "B": 12
+        },
+        "tossNeeded": false
+      },
+      "actions": [
+        {
+          "point": "A"
+        },
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "finished": true,
+        "rejected": 1
+      }
+    },
+    {
+      "name": "Indoor side switch due at 8 in deciding set",
+      "rules": "indoor",
+      "start": {
+        "set": 5,
+        "sets": {
+          "A": 2,
+          "B": 2
+        },
+        "points": {
+          "A": 7,
+          "B": 5
+        },
+        "tossNeeded": false
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "switchDue": true
+      }
+    },
+    {
+      "name": "Indoor no switch at 8 in set 1",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 7,
+          "B": 5
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "switchDue": false
+      }
+    },
+    {
+      "name": "Beach switch every 7 combined",
+      "rules": "beach",
+      "actions": [
+        {
+          "pts": "AAAABBB"
+        }
+      ],
+      "expect": {
+        "points": {
+          "A": 4,
+          "B": 3
+        },
+        "switchDue": true
+      }
+    },
+    {
+      "name": "Beach switch every 5 in deciding set",
+      "rules": "beach",
+      "start": {
+        "set": 3,
+        "sets": {
+          "A": 1,
+          "B": 1
+        },
+        "tossNeeded": false
+      },
+      "actions": [
+        {
+          "pts": "AABBA"
+        }
+      ],
+      "expect": {
+        "switchDue": true
+      }
+    },
+    {
+      "name": "Beach set to 21",
+      "rules": "beach",
+      "start": {
+        "points": {
+          "A": 20,
+          "B": 18
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "set": 2,
+        "sets": {
+          "A": 1,
+          "B": 0
+        }
+      }
+    },
+    {
+      "name": "Rally scoring gives serve to scorer",
+      "rules": "indoor",
+      "actions": [
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "serve": "B"
+      }
+    },
+    {
+      "name": "Timeouts limited per set",
+      "rules": "indoor",
+      "actions": [
+        {
+          "timeout": "A"
+        },
+        {
+          "timeout": "A"
+        },
+        {
+          "timeout": "A"
+        }
+      ],
+      "expect": {
+        "timeoutsUsed": {
+          "A": 2,
+          "B": 0
+        },
+        "rejected": 1
+      }
+    },
+    {
+      "name": "Timeouts reset next set",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 24,
+          "B": 10
+        },
+        "timeoutsUsed": {
+          "A": 2,
+          "B": 1
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "timeoutsUsed": {
+          "A": 0,
+          "B": 0
+        }
+      }
+    },
+    {
+      "name": "Remove point not below zero",
+      "rules": "indoor",
+      "actions": [
+        {
+          "removePoint": "A"
+        }
+      ],
+      "expect": {
+        "points": {
+          "A": 0,
+          "B": 0
+        },
+        "rejected": 1
+      }
+    },
+    {
+      "name": "Undo across a set end",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 24,
+          "B": 23
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        },
+        {
+          "undo": true
+        }
+      ],
+      "expect": {
+        "set": 1,
+        "points": {
+          "A": 24,
+          "B": 23
+        },
+        "sets": {
+          "A": 0,
+          "B": 0
+        },
+        "history": [],
+        "logUndoneCount": 1
+      }
+    },
+    {
+      "name": "Undo keeps log entries (marked undone)",
+      "rules": "indoor",
+      "actions": [
+        {
+          "point": "A"
+        },
+        {
+          "point": "B"
+        },
+        {
+          "undo": true
+        }
+      ],
+      "expect": {
+        "points": {
+          "A": 1,
+          "B": 0
+        },
+        "logLength": 3,
+        "logUndoneCount": 1
+      }
+    },
+    {
+      "name": "Manual end set rejected on tie",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 10,
+          "B": 10
+        }
+      },
+      "actions": [
+        {
+          "endSet": true
+        }
+      ],
+      "expect": {
+        "set": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "name": "Point cap ends set",
+      "rules": {
+        "bestOf": 3,
+        "points": 25,
+        "decider": 15,
+        "winBy2": true,
+        "cap": 27,
+        "timeouts": 2
+      },
+      "start": {
+        "points": {
+          "A": 26,
+          "B": 26
+        }
+      },
+      "actions": [
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "set": 2,
+        "sets": {
+          "A": 0,
+          "B": 1
+        },
+        "history": [
+          {
+            "A": 26,
+            "B": 27
+          }
+        ]
+      }
+    },
+    {
+      "name": "Swap sides flips leftTeam only",
+      "rules": "indoor",
+      "start": {
+        "points": {
+          "A": 5,
+          "B": 3
+        }
+      },
+      "actions": [
+        {
+          "swapSides": true
+        }
+      ],
+      "expect": {
+        "leftTeam": "B",
+        "points": {
+          "A": 5,
+          "B": 3
+        }
+      }
+    },
+    {
+      "name": "Best of 3 indoor custom",
+      "rules": {
+        "bestOf": 3,
+        "points": 25,
+        "decider": 15,
+        "winBy2": true,
+        "cap": null,
+        "timeouts": 2
+      },
+      "start": {
+        "set": 2,
+        "sets": {
+          "A": 1,
+          "B": 0
+        },
+        "points": {
+          "A": 24,
+          "B": 20
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "finished": true,
+        "sets": {
+          "A": 2,
+          "B": 0
+        }
+      }
+    },
+    {
+      "name": "Set 2 first serve goes to team that did not serve first in set 1",
+      "rules": "indoor",
+      "start": {
+        "firstServeOfSet": "A",
+        "serve": "B",
+        "points": {
+          "A": 24,
+          "B": 20
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "set": 2,
+        "serve": "B",
+        "firstServeOfSet": "B"
+      }
+    },
+    {
+      "name": "First serve alternates regardless of who won the set",
+      "rules": "indoor",
+      "start": {
+        "set": 2,
+        "firstServeOfSet": "B",
+        "points": {
+          "A": 20,
+          "B": 24
+        }
+      },
+      "actions": [
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "set": 3,
+        "serve": "A",
+        "firstServeOfSet": "A"
+      }
+    },
+    {
+      "name": "Deciding set needs a toss; points rejected until serve is set",
+      "rules": "indoor",
+      "start": {
+        "set": 4,
+        "sets": {
+          "A": 2,
+          "B": 1
+        },
+        "points": {
+          "A": 20,
+          "B": 24
+        }
+      },
+      "actions": [
+        {
+          "point": "B"
+        },
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "set": 5,
+        "tossNeeded": true,
+        "points": {
+          "A": 0,
+          "B": 0
+        },
+        "rejected": 1
+      }
+    },
+    {
+      "name": "Setting the serve after the toss clears tossNeeded",
+      "rules": "indoor",
+      "start": {
+        "set": 5,
+        "sets": {
+          "A": 2,
+          "B": 2
+        },
+        "tossNeeded": true
+      },
+      "actions": [
+        {
+          "setServe": "B"
+        },
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "tossNeeded": false,
+        "firstServeOfSet": "B",
+        "serve": "A",
+        "points": {
+          "A": 1,
+          "B": 0
+        }
+      }
+    },
+    {
+      "name": "Indoor court change after a normal set",
+      "rules": "indoor",
+      "start": {
+        "leftTeam": "A",
+        "points": {
+          "A": 24,
+          "B": 10
+        }
+      },
+      "actions": [
+        {
+          "point": "A"
+        }
+      ],
+      "expect": {
+        "set": 2,
+        "switchDue": true,
+        "leftTeamIfFollowing": "B"
+      }
+    },
+    {
+      "name": "No automatic court change before the deciding set (toss decides)",
+      "rules": "indoor",
+      "start": {
+        "set": 4,
+        "sets": {
+          "A": 2,
+          "B": 1
+        },
+        "leftTeam": "A",
+        "points": {
+          "A": 10,
+          "B": 24
+        }
+      },
+      "actions": [
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "set": 5,
+        "switchDue": false,
+        "tossNeeded": true,
+        "leftTeamIfFollowing": "A"
+      }
+    },
+    {
+      "name": "Beach technical time-out at combined 21 in set 1",
+      "rules": "beach",
+      "start": {
+        "points": {
+          "A": 11,
+          "B": 9
+        }
+      },
+      "actions": [
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "events": [
+          "technicalTimeout"
+        ],
+        "timeoutsUsed": {
+          "A": 0,
+          "B": 0
+        }
+      }
+    },
+    {
+      "name": "No beach technical time-out in set 3",
+      "rules": "beach",
+      "start": {
+        "set": 3,
+        "sets": {
+          "A": 1,
+          "B": 1
+        },
+        "points": {
+          "A": 11,
+          "B": 9
+        },
+        "tossNeeded": false
+      },
+      "actions": [
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "events": []
+      }
+    },
+    {
+      "name": "Beach one time-out per set",
+      "rules": "beach",
+      "actions": [
+        {
+          "timeout": "A"
+        },
+        {
+          "timeout": "A"
+        }
+      ],
+      "expect": {
+        "timeoutsUsed": {
+          "A": 1,
+          "B": 0
+        },
+        "rejected": 1
+      }
+    },
+    {
+      "name": "Beach switch again at 14 combined",
+      "rules": "beach",
+      "start": {
+        "points": {
+          "A": 7,
+          "B": 6
+        }
+      },
+      "actions": [
+        {
+          "point": "B"
+        }
+      ],
+      "expect": {
+        "switchDue": true
+      }
+    }
+  ],
+  "$source": "FIVB Official Volleyball Rules 2025-2028 (6.1, 6.2, 6.3, 7.1, 12.1, 15.1, 15.4, 18.2) and FIVB beach basic rules 2025-2028; checked 2026-11-28"
+}

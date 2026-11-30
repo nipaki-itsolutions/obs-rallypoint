@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dock inside the OBS window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ffc72c}a:hover{color:#ffe08a}
+button{font-family:inherit;font-size:12px;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #1b1c21; color: #e6e9ef; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; display: flex; flex-direction: column; border: 1px solid #3b4050">
+  <div style="display: flex; gap: 16px; align-items: center; height: 26px; padding: 0 10px; background: #24262e; color: #c9cfda">
+    <span>File</span><span>Edit</span><span>View</span><span>Docks</span><span>Profile</span><span>Scene Collection</span><span>Tools</span><span>Help</span>
+  </div>
+
+  <div style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0">
+    <div style="width: 960px; height: 540px; position: relative; overflow: hidden; background: #24364a">
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: #c4683a; clip-path: polygon(5% 90%, 95% 90%, 82% 44%, 18% 44%)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 478px; width: 4px; top: 110px; height: 390px; background: #0e141e"></div>
+      <div style="position: absolute; left: 50%; bottom: 27px; transform: translateX(-50%) scale({{scale}}); transform-origin: bottom center; outline: 2px solid #e0463c; outline-offset: 3px; display: flex; align-items: stretch; height: 44px; background: #121b2d; border-radius: 4px; overflow: hidden; font-family: 'Barlow Condensed', sans-serif; color: #ffffff">
+        <span style="width: 6px; background: #e0463c"></span><span style="width: 3px; background: #ffffff"></span>
+        <span style="display: flex; align-items: center; padding: 0 12px; font-size: 22px; font-weight: 700">ALPHA</span>
+        <span style="display: flex; align-items: center; padding: 0 10px; background: #1d2a43; font-size: 20px; font-weight: 700">2</span>
+        <span style="display: flex; align-items: center; padding: 0 12px; background: #ffc72c; color: #0a101c; font-size: 30px; font-weight: 800">24 : 22</span>
+        <span style="display: flex; align-items: center; padding: 0 10px; background: #1d2a43; font-size: 20px; font-weight: 700">1</span>
+        <span style="display: flex; align-items: center; padding: 0 12px; font-size: 22px; font-weight: 700">BRAVO</span>
+        <span style="width: 3px; background: #ffc72c"></span><span style="width: 6px; background: #2f7de1"></span>
+      </div>
+      <span style="position: absolute; left: 12px; top: 10px; font-size: 11px; color: #d5dde6; letter-spacing: 0.1em">PREVIEW</span>
+      <span style="position: absolute; right: 12px; top: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(10,14,20,0.7); font-size: 11px; color: #ffffff; font-variant-numeric: tabular-nums">Scoreboard {{scaleLabel}}</span>
+    </div>
+  </div>
+
+  <div style="height: 300px; flex-shrink: 0; display: flex; gap: 4px; padding: 4px; border-top: 1px solid #3b4050">
+    <div style="width: 190px; display: flex; flex-direction: column; background: #1e2027; border: 1px solid #3b4050">
+      <div style="height: 24px; display: flex; align-items: center; padding: 0 8px; background: #2b2e38; color: #c9cfda">Scenes</div>
+      <div style="padding: 4px; display: flex; flex-direction: column; gap: 2px">
+        <span style="padding: 4px 6px; background: #3b4a6b">Match — side view</span>
+        <span style="padding: 4px 6px">Match — end line</span>
+        <span style="padding: 4px 6px">Between sets</span>
+        <span style="padding: 4px 6px">Intermission</span>
+      </div>
+    </div>
+    <div style="width: 220px; display: flex; flex-direction: column; background: #1e2027; border: 1px solid #3b4050">
+      <div style="height: 24px; display: flex; align-items: center; padding: 0 8px; background: #2b2e38; color: #c9cfda">Sources</div>
+      <div style="padding: 4px; display: flex; flex-direction: column; gap: 2px">
+        <span style="padding: 4px 6px; background: #3b4a6b">Rallypoint Scoreboard</span>
+        <span style="padding: 4px 6px">Event logos</span>
+        <span style="padding: 4px 6px">Court camera</span>
+        <span style="padding: 4px 6px">Commentary mic</span>
+      </div>
+    </div>
+    <div style="width: 230px; display: flex; flex-direction: column; background: #1e2027; border: 1px solid #3b4050">
+      <div style="height: 24px; display: flex; align-items: center; padding: 0 8px; background: #2b2e38; color: #c9cfda">Audio Mixer</div>
+      <div style="padding: 8px; display: flex; flex-direction: column; gap: 10px">
+        <span>Court camera</span><span aria-hidden="true" style="height: 6px; background: #3f8f55; width: 70%"></span>
+        <span>Commentary mic</span><span aria-hidden="true" style="height: 6px; background: #3f8f55; width: 45%"></span>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #1e2027; border: 2px solid #ffc72c">
+      <div style="height: 24px; display: flex; align-items: center; padding: 0 8px; background: #2b2e38; color: #c9cfda">Rallypoint <span style="margin-left: 8px; font-size: 10px; color: #ffc72c">wide layout (dock under 360 px tall)</span></div>
+      <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 190px minmax(0, 1fr); gap: 8px; padding: 8px">
+        <div style="display: flex; flex-direction: column; gap: 6px; background: #272a33; border-radius: 6px; padding: 6px; border-top: 4px solid #e0463c">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700">ALPHA</span><span style="color: #a3abbb">Sets <b style="color: #ffffff">2</b></span></div>
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 50px; font-weight: 800; line-height: 1; text-align: center">24</span>
+          <button style="height: 44px; border: 0; border-radius: 4px; background: #e0463c; color: #ffffff; font-size: 18px; font-weight: 800">+1</button>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+            <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">−1</button>
+            <button style="height: 32px; border-radius: 4px; border: 0; background: #ffc72c; color: #14161c; font-weight: 600">Serve</button>
+            <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">T/O</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="text-align: center; font-weight: 700; font-size: 13px">Set 4 · Sets 2–1</span>
+          <span style="text-align: center; padding: 4px; border-radius: 4px; background: #ffc72c; color: #14161c; font-weight: 800; font-size: 11px">SET POINT · ALPHA</span>
+          <button style="height: 32px; border-radius: 4px; border: 0; background: #c8323a; color: #ffffff; font-weight: 700">ON AIR</button>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+            <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Undo</button>
+            <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Swap</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px">
+            <button onClick="{{smaller}}" aria-label="Make scoreboard smaller" style="width: 32px; height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef; font-size: 16px; font-weight: 700">−</button>
+            <label for="ow-scale" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Scoreboard size</label>
+            <input id="ow-scale" type="range" min="50" max="150" step="5" value="{{scalePct}}" onChange="{{onScale}}" style="flex: 1; min-width: 0; accent-color: #ffc72c">
+            <button onClick="{{bigger}}" aria-label="Make scoreboard bigger" style="width: 32px; height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef; font-size: 16px; font-weight: 700">+</button>
+            <span style="width: 38px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{scaleLabel}}</span>
+          </div>
+          <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Next: CHARLIE vs DELTA</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; background: #272a33; border-radius: 6px; padding: 6px; border-top: 4px solid #2f7de1">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700">BRAVO</span><span style="color: #a3abbb">Sets <b style="color: #ffffff">1</b></span></div>
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 50px; font-weight: 800; line-height: 1; text-align: center">22</span>
+          <button style="height: 44px; border: 0; border-radius: 4px; background: #2f7de1; color: #ffffff; font-size: 18px; font-weight: 800">+1</button>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+            <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">−1</button>
+            <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Serve</button>
+            <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">T/O</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="width: 180px; display: flex; flex-direction: column; background: #1e2027; border: 1px solid #3b4050">
+      <div style="height: 24px; display: flex; align-items: center; padding: 0 8px; background: #2b2e38; color: #c9cfda">Controls</div>
+      <div style="padding: 6px; display: flex; flex-direction: column; gap: 4px">
+        <button style="height: 28px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Start Streaming</button>
+        <button style="height: 28px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Start Recording</button>
+        <button style="height: 28px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Studio Mode</button>
+        <button style="height: 28px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pct: 100 }; }
+  renderVals() {
+    const pct = this.state.pct;
+    const set = (v) => this.setState({ pct: Math.max(50, Math.min(150, v)) });
+    return {
+      scale: pct / 100, scalePct: pct, scaleLabel: pct + '%',
+      onScale: (e) => set(Number(e.target.value)),
+      smaller: () => set(pct - 10),
+      bigger: () => set(pct + 10)
+    };
+  }
+}
+</script>
+</body>
+</html>

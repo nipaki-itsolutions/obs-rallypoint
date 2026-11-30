@@ -1,0 +1,12 @@
+/* Rallypoint · Team Colours — tokens from design/tokens.json (overlay.themes.team-colours). */
+:root {
+  --panel: #0a101c; --panel-deep: #0a101c; --text: #ffffff; --subtitle: #f1f3f6;
+  --sets-bg: #0a101c; --sets-text: #ffffff; --score-bg: #ffffff; --score-text: #0a101c;
+  --muted: #b9c5d6; --divider: #1d2a43; --radius: 6px; --border: none;
+}
+
+/* Team blocks in the team's main colour, darkened in JS until white text reads at 4.5:1. */
+.side .team, .banner .bt { background: var(--team); }
+.endline .erow .names { align-self: stretch; display: flex; justify-content: center; }
+.endline .erow:nth-of-type(2) .names { background: var(--tA); }
+.endline .erow:nth-of-type(3) .names { background: var(--tB); }

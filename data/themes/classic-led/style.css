@@ -1,0 +1,10 @@
+/* Rallypoint · Classic LED — tokens from design/tokens.json (overlay.themes.classic-led). */
+:root {
+  --panel: #111111; --panel-deep: #000000; --text: #f4f4f4; --subtitle: #b0b0b0;
+  --sets-bg: #000000; --sets-text: #ff9f1c; --score-bg: #000000; --score-text: #ff9f1c;
+  --muted: #b0b0b0; --divider: #333333; --radius: 4px; --border: 2px solid #333333;
+  --serve: #ff9f1c; --banner-bg: #ff9f1c; --banner-text: #000000;
+  --font-score: 'Share Tech Mono', 'Consolas', monospace; --score-weight: 400;
+}
+
+.num { text-shadow: 0 0 calc(var(--k) * 6px) rgba(255, 159, 28, 0.55); }

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rallypoint dock (OBS)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ffc72c}a:hover{color:#ffe08a}
+button,select{font-family:inherit;font-size:12px;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 340px; height: 600px; box-sizing: border-box; background: #1e2027; color: #e6e9ef; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; display: flex; flex-direction: column; border: 1px solid #3b4050">
+  <div style="display: flex; align-items: center; height: 24px; padding: 0 8px; background: #2b2e38; color: #c9cfda; flex-shrink: 0">
+    <span style="flex: 1">Rallypoint</span>
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#c9cfda" stroke-width="1.2"><rect x="2" y="3" width="7" height="7"></rect><path d="M4 3V1.5h6.5V8H9"></path></svg>
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="#c9cfda" stroke-width="1.2" style="margin-left: 10px"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"></path></svg>
+  </div>
+
+  <div role="tablist" style="display: flex; flex-shrink: 0; border-bottom: 1px solid #3b4050">
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+      <button role="tab" onClick="{{tb.pick}}" aria-selected="{{tb.on}}" style="flex: 1; height: 32px; border: 0; border-bottom: 2px solid {{tb.line}}; background: transparent; color: {{tb.fg}}; font-weight: 600">{{tb.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px">
+    <sc-if value="{{isScore}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 6px">
+        <button onClick="{{toggleAir}}" aria-pressed="{{onAir}}" style="height: 36px; padding: 0 12px; border-radius: 4px; border: 0; font-weight: 700; background: {{airBg}}; color: #ffffff">{{airLabel}}</button>
+        <div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+          <span style="font-weight: 700; font-size: 13px">{{setLabel}}</span>
+          <span style="font-size: 11px; color: #a3abbb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{targetLabel}}</span>
+        </div>
+        <button onClick="{{undo}}" aria-label="Undo last action" style="height: 36px; width: 36px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg>
+        </button>
+      </div>
+      <sc-if value="{{hasStatus}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="height: 26px; border-radius: 4px; background: #ffc72c; color: #14161c; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; font-size: 11px">{{status}}</div>
+      </sc-if>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{teams}}" as="t" hint-placeholder-count="2">
+          <div style="background: #272a33; border: 1px solid #343846; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+            <div style="display: flex; height: 5px"><span style="flex: 2; background: {{t.color}}"></span><span style="flex: 1; background: {{t.color2}}"></span></div>
+            <div style="padding: 6px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; align-items: flex-start; gap: 4px">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; line-height: 1">{{t.name}}</span><span style="font-size: 10px; color: #a3abbb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.sub}}</span></span>
+                <span style="font-size: 10px; color: #a3abbb">Sets <b style="color: #ffffff; font-size: 13px">{{t.sets}}</b></span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px">
+                <sc-if value="{{t.serving}}" hint-placeholder-val="{{ false }}">
+                  <svg role="img" aria-label="Serving" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffc72c" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 0 0 20M2.5 9c5 1 11 0 15-5M5 19c3-5 9-8 16-7"></path></svg>
+                </sc-if>
+                <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 50px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums">{{t.pts}}</span>
+              </div>
+              <button onClick="{{t.add}}" aria-label="{{t.addLabel}}" style="height: 44px; border: 0; border-radius: 4px; background: {{t.color}}; color: #ffffff; font-size: 18px; font-weight: 800">+1</button>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+                <button onClick="{{t.sub1}}" aria-label="{{t.subLabel}}" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef; font-weight: 700">−1</button>
+                <button onClick="{{t.serve}}" aria-pressed="{{t.serving}}" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: {{t.serveBg}}; color: {{t.serveFg}}; font-weight: 600">Serve</button>
+              </div>
+              <button onClick="{{t.timeout}}" aria-label="{{t.toLabel}}" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">Timeout
+                <sc-for list="{{t.dots}}" as="d" hint-placeholder-count="2"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{d.bg}}; border: 1px solid #6b7385"></span></sc-for>
+              </button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <button onClick="{{swap}}" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Swap sides</button>
+        <button onClick="{{endSet}}" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">End set</button>
+        <button onClick="{{reset}}" style="height: 32px; border-radius: 4px; border: 1px solid #5a3438; background: #2a2d37; color: #f2a3a3">Reset match</button>
+      </div>
+      <div style="font-size: 11px; color: #a3abbb; font-variant-numeric: tabular-nums">{{historyLine}}</div>
+    </sc-if>
+
+    <sc-if value="{{isQueue}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 6px; background: #272a33">
+        <span style="padding: 1px 5px; border-radius: 3px; background: #c8323a; color: #ffffff; font-size: 10px; font-weight: 700">NOW</span>
+        <span style="font-weight: 600">{{nowLabel}}</span>
+        <span style="margin-left: auto; font-size: 11px; color: #a3abbb">{{nowRound}}</span>
+      </div>
+      <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="1">
+        <div style="display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 6px; background: #22252d">
+          <span style="padding: 1px 5px; border-radius: 3px; background: {{u.tagBg}}; color: {{u.tagFg}}; font-size: 10px; font-weight: 700">{{u.tag}}</span>
+          <span>{{u.label}}</span>
+          <span style="margin-left: auto; font-size: 11px; color: #a3abbb">{{u.round}}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{noUpcoming}}" hint-placeholder-val="{{ false }}"><span style="color: #a3abbb">No match prepared yet.</span></sc-if>
+      <button onClick="{{loadNext}}" style="height: 36px; border-radius: 4px; border: 0; background: #ffc72c; color: #14161c; font-weight: 700">Load next match</button>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+        <button onClick="{{addMatch}}" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">+ Add match</button>
+        <a href="Queue.dc.html" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef; display: flex; align-items: center; justify-content: center; text-decoration: none">Edit queue…</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isLog}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="font-weight: 700">Match log</span>
+        <span style="font-size: 11px; color: #a3abbb">{{logCount}}</span>
+        <span style="margin-left: auto; font-size: 10px; color: #a3abbb">Stream time · newest first</span>
+      </div>
+      <div role="log" style="display: flex; flex-direction: column; border: 1px solid #343846; border-radius: 6px; overflow: hidden">
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="6">
+          <div style="display: grid; grid-template-columns: 56px 1fr auto; gap: 6px; align-items: center; padding: 5px 8px; background: {{l.bg}}; border-bottom: 1px solid #2a2d37; color: {{l.fg}}; text-decoration: {{l.deco}}">
+            <span style="font-family: Consolas, monospace; font-size: 11px; color: #a3abbb">{{l.time}}</span>
+            <span style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{l.dot}}; flex-shrink: 0"></span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{l.text}}</span></span>
+            <span style="font-size: 11px; font-variant-numeric: tabular-nums; color: #c9cfda">{{l.score}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+        <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Export CSV…</button>
+        <button style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Copy video chapters</button>
+      </div>
+      <span style="font-size: 10px; color: #a3abbb; line-height: 1.4">Saved with the event file. Undone actions stay in the log, crossed out, so corrections can be checked later.</span>
+    </sc-if>
+
+    <sc-if value="{{isGfx}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 6px; background: #272a33">
+        <div style="display: flex; align-items: center"><label for="dk-scale" style="font-size: 11px; color: #a3abbb">Scoreboard size</label><span style="margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums">{{scaleLabel}}</span></div>
+        <input id="dk-scale" type="range" min="50" max="150" step="5" value="{{scale}}" onChange="{{onScale}}" style="width: 100%; accent-color: #ffc72c">
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{scalePresets}}" as="sp" hint-placeholder-count="4">
+            <button onClick="{{sp.pick}}" aria-pressed="{{sp.on}}" style="height: 28px; border-radius: 4px; border: 1px solid #3b4050; background: {{sp.bg}}; color: {{sp.fg}}">{{sp.label}}</button>
+          </sc-for>
+        </div>
+        <span style="font-size: 10px; color: #a3abbb">Redraws at the new size, so text stays sharp (unlike stretching the source in OBS).</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="dk-theme" style="font-size: 11px; color: #a3abbb">Theme</label>
+        <select id="dk-theme" style="height: 32px; border-radius: 4px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 6px"><option>Broadcast Dark</option><option>Broadcast Light</option><option>Team Colours</option><option>Minimal Bar</option><option>Arena Gold</option><option>Classic LED</option></select>
+      </div>
+      <sc-for list="{{graphics}}" as="g" hint-placeholder-count="8">
+        <button onClick="{{g.toggle}}" aria-pressed="{{g.on}}" style="height: 32px; border-radius: 4px; border: 1px solid {{g.border}}; background: {{g.bg}}; color: #e6e9ef; display: flex; align-items: center; gap: 8px; padding: 0 10px; text-align: left">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: {{g.dot}}"></span>{{g.label}}<span style="margin-left: auto; font-size: 11px; color: #a3abbb">{{g.state}}</span>
+        </button>
+      </sc-for>
+    </sc-if>
+  </div>
+
+  <div style="flex-shrink: 0; padding: 6px 8px; border-top: 1px solid #343846; font-size: 10px; color: #a3abbb">Hotkeys in Settings › Hotkeys · dock resizes from 280 px wide</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":340,"height":600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { first: 'B', toss: false, sw8: false, clock: 5025, log: [
+      { t: 4890, kind: 'set', text: 'Set 3 won by ALPHA', score: '25–19' },
+      { t: 4935, kind: 'set', text: 'Set 4 started', score: '0–0' },
+      { t: 4990, kind: 'to', text: 'Timeout BRAVO (2 of 2)', score: '20–19' },
+      { t: 5008, kind: 'pt', text: 'Point ALPHA', score: '24–22' }
+    ], scale: 100, tab: 'score', a: 24, b: 22, sa: 2, sb: 1, set: 4, serve: 'A', toA: 1, toB: 2, sets: [{ a: 25, b: 21 }, { a: 22, b: 25 }, { a: 25, b: 19 }], swapped: false, onAir: true, past: [], cur: 0,
+      queue: [{ round: 'Final', a: { name: 'ALPHA', color: '#e0463c', color2: '#ffffff' }, b: { name: 'BRAVO', color: '#2f7de1', color2: '#ffc72c' } }, { round: '[Round]', a: { name: 'CHARLIE', color: '#1fa37a', color2: '#0a101c' }, b: { name: 'DELTA', color: '#8a4fd8', color2: '#ffffff' } }],
+      gfx: { bug: true, hist: true, full: false, auto: true, to: true, logo: true, rot: false, logoFull: false } };
+  }
+  snap() { const s = this.state; return JSON.stringify({ a: s.a, b: s.b, sa: s.sa, sb: s.sb, set: s.set, serve: s.serve, toA: s.toA, toB: s.toB, sets: s.sets, cur: s.cur, first: s.first, toss: s.toss, sw8: s.sw8, swapped: s.swapped }); }
+  commit(next, text, kind) {
+    const s = this.state; const clock = s.clock + 17;
+    const sc = (next.a !== undefined ? next.a : s.a) + '–' + (next.b !== undefined ? next.b : s.b);
+    const log = text ? s.log.concat([{ t: clock, kind: kind || 'pt', text, score: kind === 'set' && next.sets ? next.sets[next.sets.length - 1].a + '–' + next.sets[next.sets.length - 1].b : sc }]) : s.log;
+    this.setState(Object.assign({ past: s.past.concat([this.snap()]).slice(-100), clock, log }, next));
+  }
+  nm(k) { const m = this.state.queue[this.state.cur]; return k === 'A' ? m.a.name : m.b.name; }
+  target(set) { return set >= 5 ? 15 : 25; }
+  over() { return this.state.sa >= 3 || this.state.sb >= 3; }
+  closeSet(a, b) {
+    // FIVB 12.1.2: next set starts with the team that did NOT serve first in the previous set.
+    // FIVB 7.1 / 12.1.1: the deciding set needs a new toss. FIVB 18.2.1: change courts after each set except before the deciding set.
+    const s = this.state; const w = a > b; const nextSet = s.set + 1; const deciding = nextSet === 5;
+    const nextFirst = s.first === 'A' ? 'B' : 'A';
+    return { a: 0, b: 0, toA: 0, toB: 0, sets: s.sets.concat([{ a, b }]), sa: s.sa + (w ? 1 : 0), sb: s.sb + (w ? 0 : 1), set: nextSet,
+      first: nextFirst, serve: nextFirst, toss: deciding, sw8: false, swapped: deciding ? s.swapped : !s.swapped };
+  }
+  point(t) {
+    if (this.over() || this.state.toss) return;
+    const s = this.state; const a = s.a + (t === 'A' ? 1 : 0); const b = s.b + (t === 'B' ? 1 : 0); const tg = this.target(s.set);
+    if ((a >= tg || b >= tg) && Math.abs(a - b) >= 2) this.commit(this.closeSet(a, b), 'Set ' + s.set + ' won by ' + this.nm(t), 'set'); else if (s.set === 5 && !s.sw8 && Math.max(a, b) === 8) this.commit({ a, b, serve: t, sw8: true, swapped: !s.swapped }, 'Point ' + this.nm(t) + ' · teams change courts', 'pt');
+    else this.commit({ a, b, serve: t }, 'Point ' + this.nm(t), 'pt');
+  }
+  renderVals() {
+    const s = this.state; const tg = this.target(s.set); const m = s.queue[s.cur]; const nA = m.a.name, nB = m.b.name;
+    const lead = s.a === s.b ? null : (s.a > s.b ? 'A' : 'B'); const lp = Math.max(s.a, s.b);
+    let status = '';
+    if (this.over()) status = 'Match won · ' + (s.sa >= 3 ? nA : nB);
+    else if (s.toss) status = 'Deciding set · toss: press Serve';
+    else if (lead && lp >= tg - 1) status = ((lead === 'A' ? s.sa : s.sb) === 2 ? 'Match point · ' : 'Set point · ') + (lead === 'A' ? nA : nB);
+    const mk = (k, name, color, color2) => {
+      const used = k === 'A' ? s.toA : s.toB; const serving = s.serve === k;
+      return { name, color, color2, sub: '[Team subtitle]', pts: k === 'A' ? s.a : s.b, sets: k === 'A' ? s.sa : s.sb, serving,
+        serveBg: serving ? '#ffc72c' : '#2a2d37', serveFg: serving ? '#14161c' : '#e6e9ef',
+        addLabel: 'Add point to ' + name, subLabel: 'Remove point from ' + name, toLabel: 'Timeout, ' + (2 - used) + ' left',
+        dots: [0, 1].map((i) => ({ bg: i < 2 - used ? '#ffc72c' : 'transparent' })),
+        add: () => this.point(k),
+        sub1: () => { const v = k === 'A' ? s.a : s.b; if (v > 0) this.commit(k === 'A' ? { a: v - 1 } : { b: v - 1 }, 'Score corrected: −1 ' + name, 'fix'); },
+        serve: () => this.commit(s.toss ? { serve: k, first: k, toss: false } : { serve: k }, s.toss ? 'Toss: ' + name + ' serves first' : 'Serve set to ' + name, 'fix'),
+        timeout: () => { if (used < 2) this.commit(k === 'A' ? { toA: used + 1 } : { toB: used + 1 }, 'Timeout ' + name + ' (' + (used + 1) + ' of 2)', 'to'); } };
+    };
+    const A = mk('A', nA, m.a.color, m.a.color2); const B = mk('B', nB, m.b.color, m.b.color2);
+    const labels = { bug: 'Scoreboard', hist: 'Set scores', full: 'Full scoreboard', auto: 'Auto point banner', to: 'Timeout tag', logo: 'Event logos', rot: 'Rotate logos', logoFull: 'Full-screen logo card' };
+    const tabDefs = [['score', 'Score'], ['queue', 'Queue'], ['gfx', 'Graphics'], ['log', 'Log']];
+    return {
+      scale: s.scale, scaleLabel: s.scale + '%',
+      onScale: (e) => this.setState({ scale: Number(e.target.value) }),
+      scalePresets: [['S', 80], ['M', 100], ['L', 120], ['XL', 140]].map(([label, v]) => ({ label, on: s.scale === v, bg: s.scale === v ? '#ffc72c' : '#2a2d37', fg: s.scale === v ? '#14161c' : '#e6e9ef', pick: () => this.setState({ scale: v }) })),
+      tabs: tabDefs.map(([id, label]) => ({ label, on: s.tab === id, line: s.tab === id ? '#ffc72c' : 'transparent', fg: s.tab === id ? '#ffffff' : '#a3abbb', pick: () => this.setState({ tab: id }) })),
+      isScore: s.tab === 'score', isQueue: s.tab === 'queue', isGfx: s.tab === 'gfx', isLog: s.tab === 'log',
+      logCount: s.log.length + ' entries',
+      log: s.log.slice().reverse().map((e) => {
+        const h = Math.floor(e.t / 3600), mi = Math.floor((e.t % 3600) / 60), se = e.t % 60;
+        const dots = { pt: '#4fd17a', set: '#ffc72c', to: '#2f7de1', fix: '#f08a24', undo: '#a3abbb' };
+        return { time: h + ':' + String(mi).padStart(2, '0') + ':' + String(se).padStart(2, '0'), text: e.text, score: e.score,
+          dot: dots[e.kind] || '#a3abbb', deco: e.undone ? 'line-through' : 'none', fg: e.undone ? '#7a8294' : '#e6e9ef', bg: e.kind === 'set' ? '#2a2d22' : '#22252d' };
+      }),
+      teams: s.swapped ? [B, A] : [A, B],
+      setLabel: this.over() ? 'Match complete' : 'Set ' + s.set + ' · Sets ' + s.sa + '–' + s.sb,
+      targetLabel: m.round + ' · to ' + tg + ', win by 2',
+      status, hasStatus: status !== '',
+      onAir: s.onAir, airLabel: s.onAir ? 'ON AIR' : 'OFF AIR', airBg: s.onAir ? '#c8323a' : '#3b4050',
+      toggleAir: () => this.setState({ onAir: !s.onAir }),
+      undo: () => { if (!s.past.length) return; const p = JSON.parse(s.past[s.past.length - 1]); let idx = -1; s.log.forEach((e, i) => { if (!e.undone && e.kind !== 'undo') idx = i; }); const log = s.log.map((e, i) => (i === idx ? Object.assign({}, e, { undone: true }) : e)).concat([{ t: s.clock + 5, kind: 'undo', text: 'Undo', score: p.a + '–' + p.b }]); this.setState(Object.assign(p, { past: s.past.slice(0, -1), log, clock: s.clock + 5 })); },
+      swap: () => this.setState({ swapped: !s.swapped }),
+      endSet: () => { if (!this.over() && s.a !== s.b) this.commit(this.closeSet(s.a, s.b), 'Set ' + s.set + ' ended manually', 'set'); },
+      reset: () => this.commit({ a: 0, b: 0, sa: 0, sb: 0, set: 1, serve: 'A', first: 'A', toss: false, sw8: false, toA: 0, toB: 0, sets: [] }, 'Match reset', 'fix'),
+      historyLine: s.sets.length ? s.sets.map((x, i) => 'S' + (i + 1) + ' ' + x.a + '–' + x.b).join('  ·  ') : 'No completed sets yet',
+      nowLabel: nA + ' vs ' + nB, nowRound: m.round,
+      upcoming: s.queue.slice(s.cur + 1).map((q, i) => ({ label: q.a.name + ' vs ' + q.b.name, round: q.round, tag: i === 0 ? 'NEXT' : 'LATER', tagBg: i === 0 ? '#ffc72c' : '#3b4050', tagFg: i === 0 ? '#14161c' : '#e6e9ef' })),
+      noUpcoming: s.cur + 1 >= s.queue.length,
+      loadNext: () => { if (s.cur + 1 < s.queue.length) { const q = s.queue[s.cur + 1]; this.commit({ cur: s.cur + 1, a: 0, b: 0, sa: 0, sb: 0, set: 1, serve: 'A', first: 'A', toss: false, sw8: false, toA: 0, toB: 0, sets: [] }, 'Match loaded: ' + q.a.name + ' vs ' + q.b.name, 'set'); } },
+      addMatch: () => this.setState({ queue: s.queue.concat([{ round: '[Round]', a: { name: '[TEAM A]', color: '#f08a24', color2: '#ffffff' }, b: { name: '[TEAM B]', color: '#2f7de1', color2: '#ffffff' } }]) }),
+      graphics: Object.keys(labels).map((k) => { const on = s.gfx[k]; return { label: labels[k], on, state: on ? 'Shown' : 'Hidden', bg: on ? '#2d3a2f' : '#2a2d37', border: on ? '#3f8f55' : '#3b4050', dot: on ? '#4fd17a' : '#6b7385', toggle: () => this.setState({ gfx: Object.assign({}, s.gfx, { [k]: !on }) }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match queue editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ffc72c}a:hover{color:#ffe08a}
+input,select,button{font-family:inherit;font-size:12px}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 880px; height: 600px; box-sizing: border-box; background: #1e2027; color: #e6e9ef; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; display: flex; flex-direction: column; border: 1px solid #4a5064">
+  <div style="display: flex; align-items: center; height: 30px; padding: 0 0 0 10px; background: #2b2e38; color: #c9cfda; flex-shrink: 0">
+    <span style="flex: 1">Match Queue — Rallypoint</span>
+    <a href="Dock.dc.html" aria-label="Close" style="width: 44px; height: 30px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="#c9cfda" stroke-width="1.2"><path d="M2 2l8 8M10 2l-8 8"></path></svg></a>
+  </div>
+
+  <div style="flex: 1; display: flex; min-height: 0">
+    <div style="width: 260px; flex-shrink: 0; border-right: 1px solid #343846; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
+      <span style="font-size: 11px; font-weight: 600; color: #a3abbb; text-transform: uppercase; letter-spacing: 0.08em">Today’s matches</span>
+      <sc-for list="{{list}}" as="m" hint-placeholder-count="3">
+        <button onClick="{{m.pick}}" aria-pressed="{{m.selected}}" style="display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; padding: 6px 8px; border-radius: 4px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: #e6e9ef">
+          <span style="display: flex; align-items: center; gap: 8px">
+            <span style="font-size: 11px; color: #a3abbb">#{{m.n}} · {{m.round}}</span>
+            <span style="margin-left: auto; padding: 2px 6px; border-radius: 4px; background: {{m.tagBg}}; color: {{m.tagFg}}; font-size: 10px; font-weight: 700; letter-spacing: 0.06em">{{m.tag}}</span>
+          </span>
+          <span style="display: flex; align-items: center; gap: 6px; font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700">
+            <span style="display: flex"><span style="width: 6px; height: 10px; background: {{m.ca}}"></span><span style="width: 4px; height: 10px; background: {{m.ca2}}"></span></span>{{m.na}}
+            <span style="color: #a3abbb; font-size: 14px">vs</span>
+            <span style="display: flex"><span style="width: 6px; height: 10px; background: {{m.cb}}"></span><span style="width: 4px; height: 10px; background: {{m.cb2}}"></span></span>{{m.nb}}
+          </span>
+          <span style="font-size: 11px; color: #a3abbb">{{m.time}}</span>
+        </button>
+      </sc-for>
+      <button onClick="{{add}}" style="height: 30px; border-radius: 4px; border: 1px dashed #4a5064; background: #22252d; color: #e6e9ef; font-weight: 600">+ Add match</button>
+      <span style="margin-top: auto; font-size: 11px; color: #a3abbb; line-height: 1.4">Saved with the event file, so every match can be prepared before going live.</span>
+    </div>
+
+    <div style="flex: 1; min-width: 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="font-size: 14px; font-weight: 700">Match #{{selN}}</span>
+        <span style="padding: 2px 8px; border-radius: 4px; background: {{selTagBg}}; color: {{selTagFg}}; font-size: 11px; font-weight: 700">{{selTag}}</span>
+        <span style="margin-left: auto; font-size: 11px; color: #a3abbb">{{readyNote}}</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 3px"><label for="q-round" style="font-size: 11px; color: #a3abbb">Round / title</label><input id="q-round" value="{{cur.round}}" onChange="{{onRound}}" style="height: 28px; padding: 0 8px; border-radius: 3px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><label for="q-time" style="font-size: 11px; color: #a3abbb">Scheduled time</label><input id="q-time" value="{{cur.time}}" onChange="{{onTime}}" style="height: 28px; padding: 0 8px; border-radius: 3px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef"></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><label for="q-rules" style="font-size: 11px; color: #a3abbb">Rules</label><select id="q-rules" style="height: 28px; border-radius: 3px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef; padding: 0 6px"><option>Same as event (Indoor, best of 5)</option><option>Indoor, best of 3</option><option>Beach 2v2</option><option>Custom…</option></select></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{teams}}" as="t" hint-placeholder-count="2">
+          <fieldset style="border: 1px solid #343846; border-radius: 4px; padding: 6px 10px 10px; margin: 0; display: flex; flex-direction: column; gap: 4px">
+            <legend style="padding: 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a3abbb">{{t.legend}}</legend>
+            <label for="{{t.idName}}" style="font-size: 11px; color: #a3abbb">Name on screen</label>
+            <input id="{{t.idName}}" value="{{t.name}}" onChange="{{t.onName}}" style="height: 28px; padding: 0 8px; border-radius: 3px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef">
+            <label for="{{t.idSub}}" style="font-size: 11px; color: #a3abbb">Subtitle</label>
+            <input id="{{t.idSub}}" value="{{t.sub}}" onChange="{{t.onSub}}" placeholder="[Team subtitle]" style="height: 28px; padding: 0 8px; border-radius: 3px; border: 1px solid #3b4050; background: #15171c; color: #e6e9ef">
+            <div style="display: grid; grid-template-columns: 44px 44px repeat(2, minmax(0, 1fr)); gap: 6px; align-items: end; margin-top: 2px">
+              <div style="display: flex; flex-direction: column; gap: 3px"><label for="{{t.idColor}}" style="font-size: 11px; color: #a3abbb">Main</label><input id="{{t.idColor}}" type="color" value="{{t.color}}" onChange="{{t.onColor}}" style="width: 44px; height: 30px; border-radius: 3px; border: 1px solid #3b4050; background: #15171c; padding: 1px"></div>
+              <div style="display: flex; flex-direction: column; gap: 3px"><label for="{{t.idColor2}}" style="font-size: 11px; color: #a3abbb">Second</label><input id="{{t.idColor2}}" type="color" value="{{t.color2}}" onChange="{{t.onColor2}}" style="width: 44px; height: 30px; border-radius: 3px; border: 1px solid #3b4050; background: #15171c; padding: 1px"></div>
+              <button style="height: 30px; border-radius: 3px; border: 1px dashed #4a5064; background: #22252d; color: #e6e9ef">Logo 1…</button>
+              <button style="height: 30px; border-radius: 3px; border: 1px dashed #4a5064; background: #22252d; color: #e6e9ef">Logo 2…</button>
+            </div>
+          </fieldset>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 18px">
+        <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" defaultChecked="{{ true }}">Use the event’s 4 logos</label>
+        <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" defaultChecked="{{ true }}">Show “Up next” card before this match</label>
+      </div>
+
+      <div style="display: flex; gap: 6px">
+        <button onClick="{{up}}" style="height: 30px; padding: 0 12px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Move up</button>
+        <button onClick="{{down}}" style="height: 30px; padding: 0 12px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Move down</button>
+        <button onClick="{{dup}}" style="height: 30px; padding: 0 12px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Duplicate</button>
+        <button onClick="{{del}}" style="height: 30px; padding: 0 12px; border-radius: 3px; border: 1px solid #5a3438; background: #2a2d37; color: #f2a3a3">Delete</button>
+        
+      </div>
+    </div>
+  </div>
+  <div style="flex-shrink: 0; display: flex; justify-content: flex-end; gap: 6px; padding: 8px 10px; border-top: 1px solid #343846; background: #24262e">
+    <a href="Dock.dc.html" style="height: 30px; min-width: 80px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef; display: flex; align-items: center; justify-content: center; text-decoration: none">Cancel</a>
+    <button style="height: 30px; min-width: 80px; border-radius: 3px; border: 1px solid #3b4050; background: #2a2d37; color: #e6e9ef">Apply</button>
+    <a href="Dock.dc.html" style="height: 30px; min-width: 80px; border-radius: 3px; background: #3b6fd8; color: #ffffff; display: flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 600">OK</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const team = (name, color, color2) => ({ name, sub: '', color, color2 });
+    this.state = { sel: 1, matches: [
+      { round: 'Final', time: '[Time]', a: team('ALPHA', '#e0463c', '#ffffff'), b: team('BRAVO', '#2f7de1', '#ffc72c') },
+      { round: '[Round]', time: '[Time]', a: team('CHARLIE', '#1fa37a', '#0a101c'), b: team('DELTA', '#8a4fd8', '#ffffff') },
+      { round: '[Round]', time: '[Time]', a: team('', '#f08a24', '#ffffff'), b: team('', '#2f7de1', '#ffffff') }
+    ] };
+  }
+  setMatch(i, fn) {
+    const ms = this.state.matches.map((m, j) => (j === i ? fn(JSON.parse(JSON.stringify(m))) : m));
+    this.setState({ matches: ms });
+  }
+  status(m, i) {
+    if (i === 0) return { tag: 'LIVE', bg: '#c8323a', fg: '#ffffff' };
+    const ok = m.a.name.trim() && m.b.name.trim();
+    return ok ? { tag: i === 1 ? 'NEXT · READY' : 'READY', bg: '#ffc72c', fg: '#14161c' } : { tag: 'DRAFT', bg: '#3b4050', fg: '#e6e9ef' };
+  }
+  renderVals() {
+    const s = this.state;
+    const i = Math.min(s.sel, s.matches.length - 1);
+    const cur = s.matches[i];
+    const st = this.status(cur, i);
+    const ms = s.matches;
+    const move = (d) => { const j = i + d; if (i === 0 || j < 1 || j >= ms.length) return; const c = ms.slice(); const t = c[i]; c[i] = c[j]; c[j] = t; this.setState({ matches: c, sel: j }); };
+    const mkTeam = (k, legend) => ({
+      legend, name: cur[k].name, sub: cur[k].sub, color: cur[k].color, color2: cur[k].color2, idColor2: 'q-' + k + '-color2',
+      onColor2: (e) => { const v = e.target.value; this.setMatch(i, (m) => { m[k].color2 = v; return m; }); },
+      idName: 'q-' + k + '-name', idSub: 'q-' + k + '-sub', idColor: 'q-' + k + '-color',
+      onName: (e) => { const v = e.target.value; this.setMatch(i, (m) => { m[k].name = v; return m; }); },
+      onSub: (e) => { const v = e.target.value; this.setMatch(i, (m) => { m[k].sub = v; return m; }); },
+      onColor: (e) => { const v = e.target.value; this.setMatch(i, (m) => { m[k].color = v; return m; }); }
+    });
+    return {
+      list: ms.map((m, j) => {
+        const t = this.status(m, j);
+        return { n: j + 1, round: m.round || 'Untitled', time: m.time, na: m.a.name || '[Team A]', nb: m.b.name || '[Team B]', ca: m.a.color, cb: m.b.color, ca2: m.a.color2, cb2: m.b.color2,
+          tag: t.tag, tagBg: t.bg, tagFg: t.fg, selected: j === i, bg: j === i ? '#2f2b1d' : '#272a33', border: j === i ? '#ffc72c' : '#343846',
+          pick: () => this.setState({ sel: j }) };
+      }),
+      cur, selN: i + 1, selTag: st.tag, selTagBg: st.bg, selTagFg: st.fg,
+      readyNote: i === 0 ? 'On air now. Edits show on the next score update.' : (st.tag === 'DRAFT' ? 'Add both team names to mark it ready.' : 'Ready to load from the dock.'),
+      onRound: (e) => { const v = e.target.value; this.setMatch(i, (m) => { m.round = v; return m; }); },
+      onTime: (e) => { const v = e.target.value; this.setMatch(i, (m) => { m.time = v; return m; }); },
+      teams: [mkTeam('a', 'Team A (left)'), mkTeam('b', 'Team B (right)')],
+      add: () => this.setState({ matches: ms.concat([{ round: '[Round]', time: '[Time]', a: { name: '', sub: '', color: '#f08a24', color2: '#ffffff' }, b: { name: '', sub: '', color: '#2f7de1', color2: '#ffffff' } }]), sel: ms.length }),
+      dup: () => { const c = JSON.parse(JSON.stringify(cur)); this.setState({ matches: ms.slice(0, i + 1).concat([c], ms.slice(i + 1)), sel: i + 1 }); },
+      del: () => { if (i === 0 || ms.length < 2) return; this.setState({ matches: ms.filter((_, j) => j !== i), sel: Math.max(1, i - 1) }); },
+      up: () => move(-1), down: () => move(1)
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+/* Rallypoint · Broadcast Dark — tokens from design/tokens.json (overlay.themes.broadcast-dark). */
+:root {
+  --panel: #121b2d; --panel-deep: #0a101c; --text: #ffffff; --subtitle: #b9c5d6;
+  --sets-bg: #1d2a43; --sets-text: #ffffff; --score-bg: #ffc72c; --score-text: #0a101c;
+  --muted: #8d9ab0; --divider: #24314a; --radius: 6px; --border: none;
+}

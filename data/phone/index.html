@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1e2027">
+<title>Rallypoint — Phone scoring</title>
+<style>
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('/fonts/BarlowCondensed-ExtraBold.ttf'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('/fonts/BarlowCondensed-Bold.ttf'); }
+:root { --bg: #1e2027; --surface: #272a33; --border: #3b4050; --text: #e6e9ef; --muted: #a3abbb; --accent: #ffc72c; --accent-on: #14161c; --danger: #f2a3a3; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+button { font: inherit; color: var(--text); background: #2a2d37; border: 1px solid var(--border); border-radius: 8px; min-height: 48px; touch-action: manipulation; }
+button:active { filter: brightness(0.85); }
+button:disabled { opacity: 0.4; }
+.num { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hide { display: none !important; }
+#pin { max-width: 320px; margin: 18vh auto 0; padding: 0 20px; text-align: center; }
+#pin h1 { font-size: 20px; margin: 0 0 6px; }
+#pin p { color: var(--muted); margin: 0 0 18px; }
+#pin input { width: 100%; font-size: 32px; text-align: center; letter-spacing: 0.3em; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #15171c; color: var(--text); }
+#pin button { width: 100%; margin-top: 12px; background: var(--accent); color: var(--accent-on); border: none; font-weight: 700; }
+#pinErr { color: var(--danger); min-height: 1.3em; margin-top: 10px; }
+#app { display: flex; flex-direction: column; height: 100%; padding: 10px; gap: 10px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.top .set { font-weight: 700; }
+.top .sub { color: var(--muted); font-size: 13px; }
+#banner { background: var(--accent); color: var(--accent-on); border-radius: 6px; padding: 8px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; }
+#banner:empty { display: none; }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+.team { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-radius: 10px; padding: 10px; border-top: 6px solid var(--c, #888); min-height: 0; }
+.team .name { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team .meta { color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; }
+.team .pts { font-size: 72px; line-height: 1; text-align: center; }
+.team .serving { color: var(--accent); }
+.team .plus { flex: 1; min-height: 90px; font-size: 34px; font-weight: 800; border: none; color: #fff; background: var(--c, #555); }
+.team .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.team .serve.on { background: var(--accent); color: var(--accent-on); border: none; font-weight: 700; }
+.bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#status { color: var(--muted); font-size: 12px; text-align: center; min-height: 1.2em; }
+#status.err { color: var(--danger); }
+</style>
+</head>
+<body>
+<form id="pin">
+  <h1>Rallypoint</h1>
+  <p>Enter the PIN shown in the OBS dock.</p>
+  <input id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="PIN">
+  <button type="submit">Start scoring</button>
+  <div id="pinErr" role="alert"></div>
+</form>
+
+<div id="app" class="hide">
+  <div class="top">
+    <div><div class="set" id="setLabel"></div><div class="sub" id="history"></div></div>
+  </div>
+  <div id="banner" role="status" aria-live="polite"></div>
+  <div class="teams">
+    <section class="team" id="tL"></section>
+    <section class="team" id="tR"></section>
+  </div>
+  <div class="bottom">
+    <button id="undo" aria-label="Undo last action">↶ Undo</button>
+    <button id="swap">Swap sides</button>
+  </div>
+  <div id="status" role="status"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  let ws = null, pin = sessionStorage.getItem('rp-pin') || '', authed = false, st = null, delay = 1000, lastRev = -1;
+
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+  function act(action, team) { if (navigator.vibrate) navigator.vibrate(15); send(team ? { type: 'action', action, team } : { type: 'action', action }); }
+  function status(text, err) { $('status').textContent = text || ''; $('status').classList.toggle('err', !!err); }
+
+  function teamPanel(node, key) {
+    if (!node.firstChild) {
+      node.innerHTML = '<div class="name"></div><div class="meta"><span class="sets"></span><span class="srv"></span></div>' +
+        '<div class="pts num"></div><button class="plus">+1</button>' +
+        '<div class="row"><button class="minus">−1</button><button class="serve">Serve</button></div><button class="to">Timeout</button>';
+      node.querySelector('.plus').onclick = () => act('point', node.dataset.k);
+      node.querySelector('.minus').onclick = () => act('removePoint', node.dataset.k);
+      node.querySelector('.serve').onclick = () => act('setServe', node.dataset.k);
+      node.querySelector('.to').onclick = () => act('timeout', node.dataset.k);
+    }
+    const m = st.match, t = m.teams[key];
+    node.dataset.k = key;
+    node.style.setProperty('--c', t.colors[0]);
+    node.querySelector('.name').textContent = t.name;
+    node.querySelector('.sets').textContent = 'Sets ' + m.sets[key];
+    const serving = m.serve === key && !m.tossNeeded && !m.finished;
+    node.querySelector('.srv').textContent = serving ? '● Serving' : '';
+    node.querySelector('.srv').className = 'srv' + (serving ? ' serving' : '');
+    node.querySelector('.pts').textContent = m.points[key];
+    const plus = node.querySelector('.plus');
+    plus.disabled = m.finished || m.tossNeeded;
+    plus.setAttribute('aria-label', 'Add point to ' + t.name);
+    node.querySelector('.minus').disabled = m.finished || m.points[key] <= 0;
+    const sv = node.querySelector('.serve'); sv.classList.toggle('on', serving); sv.disabled = m.finished;
+    const left = (m.rules.timeouts || 0) - (m.timeoutsUsed[key] || 0);
+    const to = node.querySelector('.to'); to.textContent = 'Timeout ' + '●'.repeat(Math.max(0, left)) + '○'.repeat(Math.max(0, (m.timeoutsUsed[key] || 0)));
+    to.disabled = m.finished || left <= 0;
+  }
+
+  function render() {
+    if (!st) return;
+    const m = st.match, L = m.leftTeam || 'A', R = L === 'A' ? 'B' : 'A';
+    $('setLabel').textContent = m.finished ? 'Match complete' : 'Set ' + m.set + ' · Sets ' + m.sets.A + '–' + m.sets.B;
+    $('history').textContent = (m.history || []).map((h, i) => 'S' + (i + 1) + ' ' + h[L] + '–' + h[R]).join(' · ');
+    const s = m.status || {}, nm = (k) => m.teams[k].name.toUpperCase();
+    let b = '';
+    if (m.finished && s.team) b = 'Match won · ' + nm(s.team);
+    else if (m.tossNeeded) b = 'Deciding set · toss: press Serve for the team that serves';
+    else if (m.technicalTimeout) b = 'Technical time-out';
+    else if (m.switchDue) b = 'Teams change courts';
+    else if (s.kind === 'matchPoint' && s.team) b = 'Match point · ' + nm(s.team);
+    else if (s.kind === 'setPoint' && s.team) b = 'Set point · ' + nm(s.team);
+    $('banner').textContent = b;
+    teamPanel($('tL'), L); teamPanel($('tR'), R);
+  }
+
+  function connect() {
+    ws = new WebSocket('ws://' + location.host + '/ws');
+    ws.onopen = () => { delay = 1000; status('Connected'); if (pin) send({ type: 'hello', role: 'phone', pin }); };
+    ws.onmessage = (e) => {
+      let msg; try { msg = JSON.parse(e.data); } catch (_) { return; }
+      if (msg.type === 'welcome') { authed = true; sessionStorage.setItem('rp-pin', pin); $('pin').classList.add('hide'); $('app').classList.remove('hide'); status(''); }
+      else if (msg.type === 'error') {
+        if (msg.reason === 'bad pin' || msg.reason === 'too many attempts') {
+          authed = false; sessionStorage.removeItem('rp-pin');
+          $('app').classList.add('hide'); $('pin').classList.remove('hide');
+          $('pinErr').textContent = msg.reason === 'bad pin' ? 'Wrong PIN.' : 'Too many tries — wait a minute.';
+        } else status(msg.reason, true);
+      } else if (msg.type === 'state' && msg.rev > lastRev) { lastRev = msg.rev; st = msg.state; render(); }
+    };
+    ws.onclose = () => { lastRev = -1; status('Reconnecting…', true); setTimeout(connect, delay); delay = Math.min(delay * 2, 8000); };
+  }
+
+  $('pin').onsubmit = (e) => {
+    e.preventDefault();
+    pin = $('pinInput').value.trim(); $('pinErr').textContent = '';
+    if (ws && ws.readyState === 1) send({ type: 'hello', role: 'phone', pin }); else if (!ws) connect();
+  };
+  $('undo').onclick = () => act('undo');
+  $('swap').onclick = () => act('swapSides');
+  if (pin) connect(); else { $('pinInput').focus(); connect(); }
+})();
+</script>
+</body>
+</html>

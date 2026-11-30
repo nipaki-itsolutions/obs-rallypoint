@@ -1,0 +1,11 @@
+/* Rallypoint · Broadcast Light — tokens from design/tokens.json (overlay.themes.broadcast-light). */
+:root {
+  --panel: #ffffff; --panel-deep: #e6eaf0; --text: #0a101c; --subtitle: #4a5568;
+  --sets-bg: #e6eaf0; --sets-text: #0a101c; --score-bg: #0a101c; --score-text: #ffffff;
+  --muted: #4a5568; --divider: #d5dbe4; --radius: 6px; --border: none;
+  --chip-bg: rgba(255, 255, 255, 0.9); --logo-panel: rgba(255, 255, 255, 0.55); --serve: #d99a00;
+}
+
+.tag .dots i { background: rgba(10, 16, 28, 0.2); }
+.dots i { background: rgba(10, 16, 28, 0.25); }
+.dots i.on { background: #0a101c; }

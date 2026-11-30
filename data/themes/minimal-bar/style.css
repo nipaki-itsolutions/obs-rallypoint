@@ -1,0 +1,9 @@
+/* Rallypoint · Minimal Bar — tokens from design/tokens.json (overlay.themes.minimal-bar). */
+:root {
+  --panel: rgba(0, 0, 0, 0.72); --panel-deep: rgba(0, 0, 0, 0.72); --text: #ffffff; --subtitle: #d5dde6;
+  --sets-bg: transparent; --sets-text: #ffc72c; --score-bg: transparent; --score-text: #ffffff;
+  --muted: #d5dde6; --divider: rgba(255, 255, 255, 0.12); --radius: 0; --border: none;
+  --logo-panel: rgba(0, 0, 0, 0.5);
+}
+
+.side .tlogos, .endline .tlogos { display: none; }

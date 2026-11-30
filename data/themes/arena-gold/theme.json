@@ -1,0 +1,16 @@
+{
+  "id": "arena-gold",
+  "name": "Arena Gold",
+  "version": "0.1.0",
+  "author": "Rallypoint contributors",
+  "entry": "index.html",
+  "supports": {
+    "views": [
+      "side",
+      "endline"
+    ],
+    "animation": true,
+    "eventLogos": 4,
+    "teamLogos": 2
+  }
+}

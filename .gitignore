@@ -1,0 +1,11 @@
+build/
+build_x64/
+out/
+.deps/
+.vs/
+*.user
+release/
+.tools/
+build_*/
+*.tmp
+cmake/.CMakeBuildNumber

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scoreboard themes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Share+Tech+Mono&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ffc72c}a:hover{color:#ffe08a}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1060px; box-sizing: border-box; padding: 40px; background: #2b303b; font-family: Inter, system-ui, sans-serif; color: #e6e9ef; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; align-items: baseline; justify-content: space-between">
+    <span style="font-size: 22px; font-weight: 700">Themes</span>
+    <span style="font-size: 13px; color: #c3cad6">Same match, six looks. Picked in Match setup; can be changed live between rallies.</span>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <sc-for list="{{themes}}" as="t" hint-placeholder-count="6">
+      <div style="background: #1e2027; border: 2px solid {{t.ring}}; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 700">{{t.name}}</span>
+            <span style="font-size: 12px; color: #a3abbb">{{t.desc}}</span>
+          </div>
+          <button onClick="{{t.pick}}" aria-pressed="{{t.selected}}" style="height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid #3b4050; background: {{t.btnBg}}; color: {{t.btnFg}}; font-weight: 700; white-space: nowrap">{{t.btnLabel}}</button>
+        </div>
+        <div style="height: 150px; background: #c4683a; display: flex; align-items: center; justify-content: center">
+          <div style="display: flex; align-items: stretch; height: 52px; background: {{t.panel}}; border: {{t.border}}; border-radius: {{t.radius}}; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.35)">
+            <div style="width: 6px; background: #e0463c"></div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 0 10px; background: {{t.leftBg}}">
+              <div style="display: flex; gap: 3px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px dashed {{t.logo}}; box-sizing: border-box"></span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px dashed {{t.logo}}; box-sizing: border-box"></span></div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end">
+                <span style="font-family: {{t.font}}; font-size: 22px; font-weight: 700; line-height: 1; color: {{t.fg}}">ALPHA</span>
+                <span style="font-size: 10px; color: {{t.sub}}; margin-top: 2px">[Team subtitle]</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; padding: 0 10px; background: {{t.setsBg}}; color: {{t.setsFg}}; font-family: {{t.font}}; font-size: 22px; font-weight: 700">2</div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 0 14px; background: {{t.scoreBg}}; color: {{t.scoreFg}}; font-family: {{t.font}}; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums">24<span style="font-size: 18px">:</span>22</div>
+            <div style="display: flex; align-items: center; padding: 0 10px; background: {{t.setsBg}}; color: {{t.setsFg}}; font-family: {{t.font}}; font-size: 22px; font-weight: 700">1</div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 0 10px; background: {{t.rightBg}}">
+              <div style="display: flex; flex-direction: column">
+                <span style="font-family: {{t.font}}; font-size: 22px; font-weight: 700; line-height: 1; color: {{t.fg}}">BRAVO</span>
+                <span style="font-size: 10px; color: {{t.sub}}; margin-top: 2px">[Team subtitle]</span>
+              </div>
+              <div style="display: flex; gap: 3px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px dashed {{t.logo}}; box-sizing: border-box"></span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px dashed {{t.logo}}; box-sizing: border-box"></span></div>
+            </div>
+            <div style="width: 6px; background: #2f7de1"></div>
+          </div>
+        </div>
+        <div style="padding: 8px 14px; font-size: 11px; color: #a3abbb">{{t.note}}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 'dark' }; }
+  renderVals() {
+    const bc = "'Barlow Condensed', sans-serif";
+    const list = [
+      { id: 'dark', name: 'Broadcast Dark', desc: 'Default. Navy panel, yellow score.', panel: '#121b2d', fg: '#ffffff', sub: '#b9c5d6', setsBg: '#1d2a43', setsFg: '#ffffff', scoreBg: '#ffc72c', scoreFg: '#0a101c', radius: '6px', border: '0', font: bc, logo: '#8d9ab0', note: 'Works on almost any footage. Best all-round choice.' },
+      { id: 'light', name: 'Broadcast Light', desc: 'White panel for dark or night venues.', panel: '#ffffff', fg: '#0a101c', sub: '#4a5568', setsBg: '#e6eaf0', setsFg: '#0a101c', scoreBg: '#0a101c', scoreFg: '#ffffff', radius: '6px', border: '0', font: bc, logo: '#6b7385', note: 'Stands out in dim gyms; can glare on bright outdoor courts.' },
+      { id: 'team', name: 'Team Colours', desc: 'Each side filled with its team colour.', panel: '#0a101c', fg: '#ffffff', sub: '#f1f3f6', setsBg: '#0a101c', setsFg: '#ffffff', scoreBg: '#ffffff', scoreFg: '#0a101c', radius: '6px', border: '0', font: bc, logo: '#ffffff', leftBg: '#b8342c', rightBg: '#235fae', note: 'Very clear which team is which. Pick team colours dark enough for white text.' },
+      { id: 'minimal', name: 'Minimal Bar', desc: 'Thin, flat, no animation.', panel: 'rgba(0,0,0,0.72)', fg: '#ffffff', sub: '#d5dde6', setsBg: 'transparent', setsFg: '#ffc72c', scoreBg: 'transparent', scoreFg: '#ffffff', radius: '0', border: '0', font: bc, logo: '#d5dde6', note: 'Lowest CPU use, for older streaming PCs.' },
+      { id: 'arena', name: 'Arena Gold', desc: 'Pill shape, black and gold.', panel: '#0d0d0d', fg: '#ffffff', sub: '#c9b98f', setsBg: '#262626', setsFg: '#d4a83a', scoreBg: '#d4a83a', scoreFg: '#0d0d0d', radius: '999px', border: '1px solid #d4a83a', font: bc, logo: '#d4a83a', note: 'For finals and championship games.' },
+      { id: 'led', name: 'Classic LED', desc: 'Old-school gym scoreboard digits.', panel: '#111111', fg: '#f4f4f4', sub: '#b0b0b0', setsBg: '#000000', setsFg: '#ff9f1c', scoreBg: '#000000', scoreFg: '#ff9f1c', radius: '4px', border: '2px solid #333333', font: "'Share Tech Mono', monospace", logo: '#777777', note: 'Fun for barangay leagues and school intramurals.' }
+    ];
+    return {
+      themes: list.map((t) => {
+        const selected = this.state.picked === t.id;
+        return Object.assign({ leftBg: 'transparent', rightBg: 'transparent' }, t, {
+          selected,
+          ring: selected ? '#ffc72c' : '#343846',
+          btnLabel: selected ? 'In use' : 'Use theme',
+          btnBg: selected ? '#ffc72c' : '#2a2d37',
+          btnFg: selected ? '#14161c' : '#e6e9ef',
+          pick: () => this.setState({ picked: t.id })
+        });
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
