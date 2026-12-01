@@ -77,6 +77,7 @@ QWidget#rpDock QPushButton:disabled { color: rgba(230,233,239,0.4); background: 
 QWidget#rpDock QPushButton#primary { font-size: 26px; font-weight: 800; border: none; }
 QWidget#rpDock QPushButton#accent, QWidget#rpDock QPushButton#serve:checked { background: @accent; color: @accentOn; border: none; font-weight: 700; }
 QWidget#rpDock QPushButton#danger { color: @dangerText; border-color: @dangerBorder; }
+QWidget#rpDock QPushButton#addSource { background: @accent; color: @accentOn; border: none; font-size: 15px; font-weight: 800; }
 QWidget#rpDock QPushButton#switchDue { border: 2px solid @accent; }
 QWidget#rpDock QPushButton#onAir { font-weight: 800; }
 QWidget#rpDock QPushButton#onAir:checked { background: @onAir; border: none; color: white; }

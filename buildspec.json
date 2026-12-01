@@ -39,8 +39,8 @@
     "name": "obs-rallypoint",
     "displayName": "Rallypoint – Volleyball Scoreboard for OBS",
     "version": "0.1.0",
-    "author": "Rallypoint contributors",
-    "website": "https://github.com/",
+    "author": "NiPaKi IT Solutions",
+    "website": "https://github.com/nipaki-itsolutions/obs-rallypoint",
     "email": "",
     "uuids": {
         "windowsApp": "2ee49b1a-7685-49b4-add3-b7878ae3527d"

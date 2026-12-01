@@ -4,6 +4,12 @@ Free OBS Studio plugin for **live volleyball broadcasts**: an operator dock to k
 
 Product name: **Rallypoint – Volleyball Scoreboard for OBS** (short name **Rallypoint**, plugin module id `obs-rallypoint`). Sister project of *Nameplate – Lower Thirds for OBS*; share build, installer and theme conventions with it where possible.
 
+## Support Rallypoint
+
+[![Support Rallypoint on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/nipaki)
+
+Rallypoint is free and stays free. If it helps your streams, you can buy the developer a coffee on **[Ko-fi ❤](https://ko-fi.com/nipaki)** (also in OBS: the **ⓘ** button at the top of the Rallypoint dock → **☕ Support on Ko-fi ❤**). Thank you!
+
 ## What's in this pack
 
 | Path | What it is |

@@ -128,6 +128,8 @@ if(RALLYPOINT_BUILD_PLUGIN)
     src/ui/queue_dialog.cpp
     src/ui/setup_dialog.hpp
     src/ui/setup_dialog.cpp
+    src/ui/about_dialog.hpp
+    src/ui/about_dialog.cpp
   )
   target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   # obs-websocket-api.h (GPL-2.0-or-later, from obs-websocket 5.3.3): header-only vendor API.

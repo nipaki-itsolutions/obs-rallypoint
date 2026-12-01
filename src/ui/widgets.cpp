@@ -5,7 +5,9 @@
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QIcon>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPushButton>
 #include <QStyle>
 #include <QVBoxLayout>
@@ -105,6 +107,49 @@ QPixmap gripPixmap(const QColor &c, int px, bool visible)
 		for (int row = 0; row < 3; ++row)
 			p.drawEllipse(QRectF(col * (w - d), row * (px - d) / 2.0, d, d));
 	return pm;
+}
+
+namespace {
+
+QPixmap undoPixmap(const QColor &c, int px)
+{
+	QPixmap pm(px * 2, px * 2);
+	pm.setDevicePixelRatio(2.0);
+	pm.fill(Qt::transparent);
+	QPainter p(&pm);
+	p.setRenderHint(QPainter::Antialiasing);
+	p.scale(px / 24.0, px / 24.0); // drawn on a 24 x 24 grid
+	// Shaft: from the arrowhead right, round the bend, back left along the bottom.
+	QPainterPath shaft;
+	shaft.moveTo(7, 9);
+	shaft.lineTo(14.5, 9);
+	shaft.cubicTo(18.6, 9, 21, 11.6, 21, 14.5);
+	shaft.cubicTo(21, 17.4, 18.6, 20, 14.5, 20);
+	shaft.lineTo(9, 20);
+	p.setPen(QPen(c, 3.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+	p.setBrush(Qt::NoBrush);
+	p.drawPath(shaft);
+	// Arrowhead pointing left.
+	QPainterPath head;
+	head.moveTo(2, 9);
+	head.lineTo(9, 3.5);
+	head.lineTo(9, 14.5);
+	head.closeSubpath();
+	p.setPen(QPen(c, 1.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+	p.setBrush(c);
+	p.drawPath(head);
+	return pm;
+}
+
+} // namespace
+
+QIcon undoIcon(const QColor &on, const QColor &off, int px)
+{
+	QIcon icon;
+	icon.addPixmap(undoPixmap(on, px), QIcon::Normal);
+	icon.addPixmap(undoPixmap(on, px), QIcon::Active);
+	icon.addPixmap(undoPixmap(off, px), QIcon::Disabled);
+	return icon;
 }
 
 QuietPrompt::QuietPrompt(const QString &title, const QString &text, QWidget *parent) : QDialog(parent)

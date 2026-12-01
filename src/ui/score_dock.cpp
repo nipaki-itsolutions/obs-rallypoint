@@ -6,6 +6,7 @@
 #include "obs/scoreboard_source.hpp"
 #include "obs/strings.hpp"
 #include "persist/file_io.hpp"
+#include "about_dialog.hpp"
 #include "queue_dialog.hpp"
 #include "setup_dialog.hpp"
 #include "style.hpp"
@@ -214,6 +215,13 @@ void ScoreDock::build()
 	overflow_->setMenu(menu);
 	header->addWidget(overflow_);
 
+	auto *about = new QToolButton(this);
+	about->setText(QStringLiteral("ⓘ"));
+	about->setAccessibleName(T("About.Button"));
+	about->setToolTip(T("About.Button"));
+	connect(about, &QToolButton::clicked, this, [this] { (new AboutDialog(this))->open(); });
+	header->addWidget(about);
+
 	lock_ = new QToolButton(this);
 	lock_->setCheckable(true);
 	lock_->setText(QStringLiteral("🔓"));
@@ -310,7 +318,9 @@ QWidget *ScoreDock::buildScoreTall()
 	onAir_->setMinimumHeight(36);
 	onAir_->setCheckable(true);
 	onAir_->setToolTip(T("Score.OnAir.Tip"));
-	undo_ = new QPushButton(QStringLiteral("↶"), page);
+	undo_ = new QPushButton(page);
+	undo_->setIcon(undoIcon(QColor(color::text), QColor(color::toggleOffDot), 22));
+	undo_->setIconSize(QSize(22, 22));
 	undo_->setFixedSize(36, 36);
 	undo_->setAccessibleName(T("Score.Undo"));
 	undo_->setToolTip(T("Score.Undo"));
@@ -439,7 +449,9 @@ QWidget *ScoreDock::buildScoreWide()
 	cv->addWidget(wideOnAir_);
 	auto *row = new QHBoxLayout();
 	row->setSpacing(size::space1);
-	wideUndo_ = new QPushButton(QStringLiteral("↶"), centre);
+	wideUndo_ = new QPushButton(centre);
+	wideUndo_->setIcon(undoIcon(QColor(color::text), QColor(color::toggleOffDot), 20));
+	wideUndo_->setIconSize(QSize(20, 20));
 	wideUndo_->setAccessibleName(T("Score.Undo"));
 	wideUndo_->setToolTip(T("Score.Undo"));
 	wideSwap_ = new QPushButton(T("Score.SwapSides"), centre);
@@ -670,8 +682,11 @@ QWidget *ScoreDock::buildGraphics()
 
 
 	auto *addSource = new QPushButton(T("Graphics.AddSource"), page);
-	addSource->setObjectName("accent");
+	addSource->setObjectName("addSource"); // accent colours + larger text (dock style sheet)
 	addSource->setToolTip(T("Graphics.AddSource.Tip"));
+	// Main action of the tab: taller. Height set in code (fixButtonHeights keeps a minimum height
+	// set here); layouts ignore style-sheet heights.
+	addSource->setMinimumHeight(size::buttonLarge);
 	v->addWidget(addSource);
 	connect(addSource, &QPushButton::clicked, this, [this] {
 		if (!c_)

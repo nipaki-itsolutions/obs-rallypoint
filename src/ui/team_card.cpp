@@ -125,7 +125,9 @@ TeamCard::TeamCard(Controller *controller, bool compact, QWidget *parent)
 	serve_->setCheckable(true);
 	timeout_ = new QPushButton(this);
 	// Separate on purpose: gives back a timeout taken by mistake without undoing anything else.
-	cancelTimeout_ = new QPushButton(QStringLiteral("\u21B6"), this); // ↶
+	cancelTimeout_ = new QPushButton(this); // bold undo icon: the font glyph was too thin to see
+	cancelTimeout_->setIcon(undoIcon(QColor(color::text), QColor(color::toggleOffDot), 18));
+	cancelTimeout_->setIconSize(QSize(18, 18));
 	cancelTimeout_->setObjectName("cancelTimeout");
 	cancelTimeout_->setFixedWidth(size::buttonStandard + 4);
 	cancelTimeout_->setMinimumHeight(size::buttonStandard);

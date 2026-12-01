@@ -2,6 +2,7 @@
 
 #include <QColor>
 #include <QDialog>
+#include <QIcon>
 #include <QLabel>
 #include <QWidget>
 
@@ -48,6 +49,10 @@ QPixmap dotPixmap(const QColor &c, int px);
 // Drag handle: two columns of three dots, `px` tall (width px * 0.6). Transparent if !visible,
 // so rows that can't be dragged keep the same alignment.
 QPixmap gripPixmap(const QColor &c, int px, bool visible = true);
+
+// Bold "undo" arrow (↶ drawn with a thick stroke: the font glyph is too thin to see at a glance),
+// `px` square, `on` colour when enabled and `off` when disabled.
+QIcon undoIcon(const QColor &on, const QColor &off, int px);
 
 // Confirmation box that looks like QMessageBox but stays silent: on Windows, Qt plays the system
 // alert "ding" for every QMessageBox, which would be heard on a live stream. Each button closes

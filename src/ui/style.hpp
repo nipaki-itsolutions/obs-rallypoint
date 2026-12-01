@@ -45,6 +45,7 @@ constexpr int tallLayoutMinHeight = 360;
 constexpr int tab = 32;
 constexpr int buttonPrimary = 64; // +1 buttons (enlarged at the user's request, 2026-11-30)
 constexpr int buttonStandard = 32;
+constexpr int buttonLarge = 48; // "Add scoreboard to current scene" (enlarged at the user's request, 2026-12-01)
 constexpr int buttonCompact = 28;
 constexpr int inputDialog = 28;
 constexpr int radius = 4;
