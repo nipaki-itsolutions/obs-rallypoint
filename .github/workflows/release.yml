@@ -1,0 +1,83 @@
+name: Release (Windows)
+
+# Builds the plugin with scripts/package.ps1 (portable zip, debug symbols, installer), then writes checksums.
+# On a version tag (e.g. v0.1.0) the installer, zip and checksums are attached to a GitHub Release.
+# The tag must match "version" in buildspec.json, which names the files.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches buildspec.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = (Get-Content buildspec.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match buildspec.json version $version" }
+
+      - name: Cache OBS dependencies
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: obs-deps-windows-${{ hashFiles('buildspec.json') }}
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build installer and zip
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts\package.ps1
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem release -Filter '*-Windows-Installer.exe')) { throw "The installer was not built" }
+          $files = Get-ChildItem release -File | Where-Object { $_.Name -like '*-Windows-Installer.exe' -or $_.Name -like '*-windows-x64.zip' }
+          $sums = $files | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
+          $sums | Set-Content -Encoding ascii release\SHA256SUMS.txt
+          $sums
+
+      - name: Keep the debug symbols (for crash reports)
+        uses: actions/upload-artifact@v4
+        with:
+          name: obs-rallypoint-pdb
+          path: release/*-pdb.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rallypoint-windows
+          path: |
+            release/*-Windows-Installer.exe
+            release/*-windows-x64.zip
+            release/SHA256SUMS.txt
+
+      - name: Attach to the GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          append_body: true
+          body: |
+            ## Install (Windows, OBS 30 or newer)
+            1. Download **obs-rallypoint-&lt;version&gt;-Windows-Installer.exe** from the files below. If your browser says the file *isn't commonly downloaded*: Edge → **⋯ → Keep → Show more → Keep anyway**; Chrome → **Keep**.
+            2. **Close OBS**, then run the installer.
+            3. If Windows shows **"Windows protected your PC"**: click **More info → Run anyway**. Rallypoint isn't code-signed yet, so Windows doesn't know the publisher; this warning is expected.
+            4. Start OBS and open **Docks → Rallypoint**.
+
+            Prefer no installer? Extract **obs-rallypoint-&lt;version&gt;-windows-x64.zip** into your OBS folder (usually `C:\Program Files\obs-studio`) with OBS closed.
+
+            Optional check: `Get-FileHash` on the download in PowerShell must match the line in **SHA256SUMS.txt**. Full guide: [User guide](https://github.com/nipaki-itsolutions/obs-rallypoint/blob/main/docs/USER-GUIDE.md).
+          files: |
+            release/*-Windows-Installer.exe
+            release/*-windows-x64.zip
+            release/SHA256SUMS.txt
